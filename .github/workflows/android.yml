@@ -50,7 +50,7 @@ jobs:
           write_file(os.path.join(root, "gradle.properties"), """
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
-          android.nonTransitiveRClass=true
+          android.nonTransitiveRClass=false
           """)
 
           write_file(os.path.join(root, "settings.gradle.kts"), """
@@ -62,7 +62,6 @@ jobs:
               }
           }
           dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
                   google()
                   mavenCentral()
@@ -74,8 +73,8 @@ jobs:
 
           write_file(os.path.join(root, "build.gradle.kts"), """
           plugins {
-              id("com.android.application") version "8.2.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.22" apply false
+              id("com.android.application") version "8.1.4" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.10" apply false
           }
           """)
 
@@ -110,136 +109,10 @@ jobs:
           dependencies {
               implementation("androidx.core:core-ktx:1.10.1")
               implementation("androidx.appcompat:appcompat:1.6.1")
-              implementation("com.google.android.material:material:1.9.0")
           }
           """)
 
           write_file(os.path.join(root, "app/src/main/AndroidManifest.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <queries>
-                  <package android:name="com.silkroadorigin.mobile" />
-                  <package android:name="com.joymax.sro" />
-              </queries>
-              <application
-                  android:label="SromBot"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          """)
-
-          write_file(os.path.join(java_dir, "MainActivity.kt"), """
-          package com.srombot.app
-
-          import android.annotation.SuppressLint
-          import android.content.Intent
-          import android.os.Bundle
-          import android.webkit.JavascriptInterface
-          import android.webkit.WebChromeClient
-          import android.webkit.WebView
-          import android.webkit.WebViewClient
-          import android.widget.Toast
-          import androidx.appcompat.app.AppCompatActivity
-
-          class MainActivity : AppCompatActivity() {
-
-              inner class Bridge {
-                  @JavascriptInterface
-                  fun launchGame(packageName: String) {
-                      val intent = packageManager.getLaunchIntentForPackage(packageName)
-                      if (intent != null) {
-                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                          startActivity(intent)
-                      } else {
-                          runOnUiThread {
-                              Toast.makeText(this@MainActivity, "اللعبة غير مثبتة: $packageName", Toast.LENGTH_SHORT).show()
-                          }
-                      }
-                  }
-
-                  @JavascriptInterface
-                  fun showMessage(msg: String) {
-                      runOnUiThread {
-                          Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-                      }
-                  }
-              }
-
-              @SuppressLint("SetJavaScriptEnabled")
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  val webView = WebView(this)
-                  webView.settings.javaScriptEnabled = true
-                  webView.settings.domStorageEnabled = true
-                  webView.webViewClient = WebViewClient()
-                  webView.webChromeClient = WebChromeClient()
-                  webView.addJavascriptInterface(Bridge(), "AndroidBridge")
-
-                  if (java.io.File(filesDir, "index.html").exists()) {
-                      webView.loadUrl("file://${java.io.File(filesDir, "index.html").absolutePath}")
-                  } else {
-                      webView.loadUrl("file:///android_asset/index.html")
-                  }
-                  setContentView(webView)
-              }
-          }
-          """)
-
-          if os.path.exists("index.html"):
-              shutil.copyfile("index.html", os.path.join(assets_dir, "index.html"))
-          else:
-              write_file(os.path.join(assets_dir, "index.html"), """
-              <!DOCTYPE html>
-              <html lang="ar" dir="rtl">
-              <head>
-                <meta charset="UTF-8" />
-                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                <title>SromBot</title>
-              </head>
-              <body style="font-family: sans-serif; text-align: center; padding: 40px; background: #111; color: #fff;">
-                <h2>SromBot جاهز</h2>
-                <p>تم بناء التطبيق بنجاح.</p>
-              </body>
-              </html>
-              """)
-
-          proc = subprocess.run(
-              ["gradle", "assembleDebug", "--no-daemon"],
-              cwd=root,
-              capture_output=True,
-              text=True
-          )
-
-          if proc.returncode != 0:
-              lines = (proc.stdout + "\n" + proc.stderr).splitlines()
-              print("=== REAL ERROR ===")
-              for i, line in enumerate(lines):
-                  if any(k in line for k in ["FAILED", "FAILURE:", "e: ", "error:", "Execution failed", "A problem occurred", "Cannot mutate"]):
-                      for ctx in lines[max(0, i-1):min(len(lines), i+6)]:
-                          print(ctx)
-                      print("---")
-              raise SystemExit(1)
-
-          os.makedirs("dist-apk", exist_ok=True)
-          for r, d, files in os.walk(root):
-              for fn in files:
-                  if fn.endswith(".apk"):
-                      shutil.copyfile(os.path.join(r, fn), os.path.join("dist-apk", "SromBot-debug.apk"))
-                      print("COPIED APK TO dist-apk/SromBot-debug.apk")
-          PYEOF
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: SromBot-Debug-APK
-          path: dist-apk/*.apk
+              <uses-permission android:name="android
