@@ -22,13 +22,9 @@ jobs:
 
       - name: Generate Android project and build APK
         run: |
-          set -e
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
-
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null 2>&1 || true
 
           mkdir -p android-build/app/src/main/java/com/srombot/app
           mkdir -p android-build/app/src/main/res/values
@@ -103,7 +99,10 @@ jobs:
           }
           EOF
 
-          [ -f AndroidManifest.xml ] && cp AndroidManifest.xml android-build/app/src/main/AndroidManifest.xml || cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
+          if [ -f AndroidManifest.xml ]; then
+            cp AndroidManifest.xml android-build/app/src/main/AndroidManifest.xml
+          else
+            cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <queries>
@@ -124,9 +123,16 @@ jobs:
               </application>
           </manifest>
           EOF
+          fi
 
-          [ -f AndroidBridge.kt ] && cp AndroidBridge.kt android-build/app/src/main/java/com/srombot/app/AndroidBridge.kt
-          [ -f MainActivity.kt ] && cp MainActivity.kt android-build/app/src/main/java/com/srombot/app/MainActivity.kt || cat << 'EOF' > android-build/app/src/main/java/com/srombot/app/MainActivity.kt
+          if [ -f AndroidBridge.kt ]; then
+            cp AndroidBridge.kt android-build/app/src/main/java/com/srombot/app/AndroidBridge.kt
+          fi
+
+          if [ -f MainActivity.kt ]; then
+            cp MainActivity.kt android-build/app/src/main/java/com/srombot/app/MainActivity.kt
+          else
+            cat << 'EOF' > android-build/app/src/main/java/com/srombot/app/MainActivity.kt
           package com.srombot.app
 
           import android.annotation.SuppressLint
@@ -148,16 +154,31 @@ jobs:
               }
           }
           EOF
+          fi
 
-          [ -f index.html ] && cp index.html android-build/app/src/main/assets/index.html || echo "<h1>SromBot</h1>" > android-build/app/src/main/assets/index.html
-          [ -f strings.xml ] && cp strings.xml android-build/app/src/main/res/values/strings.xml || echo '<resources><string name="app_name">SromBot</string></resources>' > android-build/app/src/main/res/values/strings.xml
+          if [ -f index.html ]; then
+            cp index.html android-build/app/src/main/assets/index.html
+          else
+            echo "<h1>SromBot</h1>" > android-build/app/src/main/assets/index.html
+          fi
+
+          if [ -f strings.xml ]; then
+            cp strings.xml android-build/app/src/main/res/values/strings.xml
+          else
+            echo '<resources><string name="app_name">SromBot</string></resources>' > android-build/app/src/main/res/values/strings.xml
+          fi
 
           cd android-build
-          set +e
           gradle assembleDebug --no-daemon > build.log 2>&1
           EXIT_CODE=$?
-          set -e
-
           if [ $EXIT_CODE -ne 0 ]; then
             echo "=== EXACT FAILURE ==="
-            grep -nE "Execution failed for task|Could not resolve|Unresolved reference|e: file:" build.log -A 6 | tail -n 35 || tail -n 30
+            grep -nE "Execution failed for task|Could not resolve|Unresolved reference|e: file:|FAILURE:" build.log -A 5 | tail -n 35 || tail -n 30 build.log
+            exit $EXIT_CODE
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SromBot-Debug-APK
+          path: android-build/app/build/outputs/apk/debug/*.apk
