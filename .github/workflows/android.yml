@@ -214,11 +214,19 @@ jobs:
               """)
 
           rc = os.system("cd android-build && gradle assembleDebug --no-daemon")
-          print("APK files found:")
+          os.makedirs("dist-apk", exist_ok=True)
+          found_any = False
           for r, d, files in os.walk(root):
               for fn in files:
                   if fn.endswith(".apk"):
-                      print("FOUND APK:", os.path.join(r, fn))
+                      src_apk = os.path.join(r, fn)
+                      dst_apk = os.path.join("dist-apk", "SromBot-debug.apk")
+                      shutil.copyfile(src_apk, dst_apk)
+                      print("COPIED APK TO:", dst_apk)
+                      found_any = True
+          if not found_any:
+              print("NO APK GENERATED! rc =", rc)
+              raise SystemExit(1)
           raise SystemExit(rc)
           PYEOF
 
@@ -226,5 +234,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SromBot-Debug-APK
-          path: "**/*.apk"
-          if-no-files-found: warn
+          path: dist-apk/*.apk
