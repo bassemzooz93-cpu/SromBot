@@ -20,12 +20,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Generate Android project and build APK
+      - name: Build clean SromBot APK
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 
+          rm -rf android-build
           mkdir -p android-build/app/src/main/java/com/srombot/app
           mkdir -p android-build/app/src/main/res/values
           mkdir -p android-build/app/src/main/assets
@@ -95,15 +96,12 @@ jobs:
           dependencies {
               implementation("androidx.core:core-ktx:1.12.0")
               implementation("androidx.appcompat:appcompat:1.6.1")
-              implementation("androidx.webkit:webkit:1.9.0")
               implementation("com.google.android.material:material:1.10.0")
           }
           EOF
 
-          if [ -f AndroidManifest.xml ]; then
-            cp AndroidManifest.xml android-build/app/src/main/AndroidManifest.xml
-          else
-            cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
+          cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <queries>
@@ -112,7 +110,8 @@ jobs:
               </queries>
               <application
                   android:label="SromBot"
-                  android:usesCleartextTraffic="true">
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
@@ -124,25 +123,44 @@ jobs:
               </application>
           </manifest>
           EOF
-          fi
 
-          if [ -f AndroidBridge.kt ]; then
-            cp AndroidBridge.kt android-build/app/src/main/java/com/srombot/app/AndroidBridge.kt
-          fi
-
-          if [ -f MainActivity.kt ]; then
-            cp MainActivity.kt android-build/app/src/main/java/com/srombot/app/MainActivity.kt
-          else
-            cat << 'EOF' > android-build/app/src/main/java/com/srombot/app/MainActivity.kt
+          cat << 'EOF' > android-build/app/src/main/java/com/srombot/app/MainActivity.kt
           package com.srombot.app
 
           import android.annotation.SuppressLint
+          import android.content.Intent
           import android.os.Bundle
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebChromeClient
           import android.webkit.WebView
           import android.webkit.WebViewClient
+          import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
 
           class MainActivity : AppCompatActivity() {
+
+              inner class Bridge {
+                  @JavascriptInterface
+                  fun launchGame(packageName: String) {
+                      val intent = packageManager.getLaunchIntentForPackage(packageName)
+                      if (intent != null) {
+                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                          startActivity(intent)
+                      } else {
+                          runOnUiThread {
+                              Toast.makeText(this@MainActivity, "اللعبة غير مثبتة: $packageName", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun showMessage(msg: String) {
+                      runOnUiThread {
+                          Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                      }
+                  }
+              }
+
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
@@ -150,33 +168,40 @@ jobs:
                   webView.settings.javaScriptEnabled = true
                   webView.settings.domStorageEnabled = true
                   webView.webViewClient = WebViewClient()
-                  webView.loadUrl("file:///android_asset/index.html")
+                  webView.webChromeClient = WebChromeClient()
+                  webView.addJavascriptInterface(Bridge(), "AndroidBridge")
+
+                  if (java.io.File(filesDir, "index.html").exists()) {
+                      webView.loadUrl("file://${java.io.File(filesDir, "index.html").absolutePath}")
+                  } else {
+                      webView.loadUrl("file:///android_asset/index.html")
+                  }
                   setContentView(webView)
               }
           }
           EOF
-          fi
 
           if [ -f index.html ]; then
             cp index.html android-build/app/src/main/assets/index.html
           else
-            echo "<h1>SromBot</h1>" > android-build/app/src/main/assets/index.html
-          fi
-
-          if [ -f strings.xml ]; then
-            cp strings.xml android-build/app/src/main/res/values/strings.xml
-          else
-            echo '<resources><string name="app_name">SromBot</string></resources>' > android-build/app/src/main/res/values/strings.xml
+            cat << 'EOF' > android-build/app/src/main/assets/index.html
+            <!DOCTYPE html>
+            <html lang="ar" dir="rtl">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>SromBot</title>
+            </head>
+            <body style="font-family: sans-serif; text-align: center; padding: 40px; background: #111; color: #fff;">
+              <h2>SromBot جاهز</h2>
+              <p>تم بناء التطبيق بنجاح.</p>
+            </body>
+            </html>
+            EOF
           fi
 
           cd android-build
-          gradle assembleDebug --no-daemon > build.log 2>&1
-          EXIT_CODE=$?
-          if [ $EXIT_CODE -ne 0 ]; then
-            echo "--- LAST ERROR LINES ---"
-            grep -n -C 2 -E "e: |error:|FAILURE:|Execution failed|Could not|Unresolved" build.log | tail -n 22 || tail -n 22 build.log
-            exit $EXIT_CODE
-          fi
+          gradle assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
