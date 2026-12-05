@@ -211,7 +211,7 @@ jobs:
               """)
 
           proc = subprocess.run(
-              ["gradle", "assembleDebug", "--no-daemon", "--stacktrace"],
+              ["gradle", "assembleDebug", "--no-daemon"],
               cwd=root,
               capture_output=True,
               text=True
@@ -219,12 +219,9 @@ jobs:
 
           if proc.returncode != 0:
               lines = (proc.stdout + "\n" + proc.stderr).splitlines()
-              print("=== CAUSED BY ===")
-              for i, line in enumerate(lines):
-                  if "Caused by:" in line:
-                      for ctx in lines[i:min(len(lines), i+5)]:
-                          print(ctx)
-                      print("---")
+              print("=== TAIL OF GRADLE OUTPUT ===")
+              for line in lines[-25:]:
+                  print(line)
               raise SystemExit(1)
 
           os.makedirs("dist-apk", exist_ok=True)
