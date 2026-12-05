@@ -23,7 +23,7 @@ jobs:
       - name: Build SromBot APK
         run: |
           python3 - << 'PYEOF'
-          import os, shutil
+          import os, shutil, subprocess
 
           sdk = "/usr/local/lib/android/sdk"
           os.environ["ANDROID_HOME"] = sdk
@@ -213,21 +213,29 @@ jobs:
               </html>
               """)
 
-          rc = os.system("cd android-build && gradle assembleDebug --no-daemon")
+          proc = subprocess.run(
+              ["gradle", "assembleDebug", "--no-daemon"],
+              cwd=root,
+              capture_output=True,
+              text=True
+          )
+
+          if proc.returncode != 0:
+              lines = (proc.stdout + "\n" + proc.stderr).splitlines()
+              print("=== REAL ERROR ===")
+              for i, line in enumerate(lines):
+                  if any(k in line for k in ["FAILED", "FAILURE:", "e: ", "error:", "Execution failed", "A problem occurred"]):
+                      for ctx in lines[max(0, i-1):min(len(lines), i+6)]:
+                          print(ctx)
+                      print("---")
+              raise SystemExit(1)
+
           os.makedirs("dist-apk", exist_ok=True)
-          found_any = False
           for r, d, files in os.walk(root):
               for fn in files:
                   if fn.endswith(".apk"):
-                      src_apk = os.path.join(r, fn)
-                      dst_apk = os.path.join("dist-apk", "SromBot-debug.apk")
-                      shutil.copyfile(src_apk, dst_apk)
-                      print("COPIED APK TO:", dst_apk)
-                      found_any = True
-          if not found_any:
-              print("NO APK GENERATED! rc =", rc)
-              raise SystemExit(1)
-          raise SystemExit(rc)
+                      shutil.copyfile(os.path.join(r, fn), os.path.join("dist-apk", "SromBot-debug.apk"))
+                      print("COPIED APK TO dist-apk/SromBot-debug.apk")
           PYEOF
 
       - name: Upload APK artifact
