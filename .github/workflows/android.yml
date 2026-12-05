@@ -36,6 +36,12 @@ jobs:
 
           echo "sdk.dir=$ANDROID_HOME" > android-build/local.properties
 
+          cat << 'EOF' > android-build/gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
           cat << 'EOF' > android-build/settings.gradle.kts
           pluginManagement {
               repositories {
@@ -154,12 +160,4 @@ jobs:
 
           if [ $EXIT_CODE -ne 0 ]; then
             echo "=== EXACT FAILURE ==="
-            grep -nE "Execution failed for task|Could not resolve|Unresolved reference|e: file:" build.log -A 6 | tail -n 35 || tail -n 30 build.log
-            exit $EXIT_CODE
-          fi
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: SromBot-Debug-APK
-          path: android-build/app/build/outputs/apk/debug/*.apk
+            grep -nE "Execution failed for task|Could not resolve|Unresolved reference|e: file:" build.log -A 6 | tail -n 35 || tail -n 30
