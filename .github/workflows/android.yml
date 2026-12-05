@@ -95,6 +95,7 @@ jobs:
           dependencies {
               implementation("androidx.core:core-ktx:1.12.0")
               implementation("androidx.appcompat:appcompat:1.6.1")
+              implementation("androidx.webkit:webkit:1.9.0")
               implementation("com.google.android.material:material:1.10.0")
           }
           EOF
@@ -172,8 +173,7 @@ jobs:
           gradle assembleDebug --no-daemon > build.log 2>&1
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then
-            echo "=== EXACT FAILURE ==="
-            grep -nE "Execution failed for task|Could not resolve|Unresolved reference|e: file:|FAILURE:" build.log -A 5 | tail -n 35 || tail -n 30 build.log
+            grep -E "e: |error:|FAILURE:|Execution failed" build.log | head -n 12
             exit $EXIT_CODE
           fi
 
