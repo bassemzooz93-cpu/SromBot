@@ -214,6 +214,11 @@ jobs:
               """)
 
           rc = os.system("cd android-build && gradle assembleDebug --no-daemon")
+          print("APK files found:")
+          for r, d, files in os.walk(root):
+              for fn in files:
+                  if fn.endswith(".apk"):
+                      print("FOUND APK:", os.path.join(r, fn))
           raise SystemExit(rc)
           PYEOF
 
@@ -221,4 +226,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SromBot-Debug-APK
-          path: android-build/app/build/outputs/apk/debug/*.apk
+          path: "**/*.apk"
+          if-no-files-found: warn
