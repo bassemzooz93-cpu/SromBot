@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SromBot — Silkroad Origin Mobile Bot</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.16), transparent 40%),
+                 radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 42%),
+                 radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.10), transparent 45%),
+                 #05080f;
+      --panel: rgba(13, 20, 34, 0.94);
+      --panel-2: #111b2e;
+      --panel-3: #17243d;
+      --border: rgba(56, 189, 248, 0.22);
+      --border-gold: rgba(245, 158, 11, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --gold: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding: 12px;
+      min-height: 100vh;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(34, 197, 94, 0.22), inset 0 1px 0 rgba(255,255,255,0.06); }
+      50% { box-shadow: 0 0 24px rgba(34, 197, 94, 0.42), inset 0 1px 0 rgba(255,255,255,0.10); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #05080f;
+    }
+
+    .auth-wrapper {
+      min-height: calc(100vh - 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      animation: fadeSlideIn 0.3s ease;
+    }
+    .auth-container {
+      max-width: 500px;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .logo-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .logo-emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f59e0b, #d97706 55%, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 21px;
+      color: #05080f;
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .logo-title {
+      font-size: 25px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fcd34d, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+    .logo-sub { font-size: 12px; color: var(--muted); margin: 0; text-align: center; }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--panel-2);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 9px;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(56, 189, 248, 0.2));
+      color: #fef3c7;
+      border: 1px solid var(--border-gold);
+    }
+
+    .promo-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .promo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; color: #86efac; }
+
+    .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .plan-card {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plan-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(17, 27, 46, 0.95));
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4);
+    }
+    .plan-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .plan-price { font-size: 12px; font-weight: 800; color: #fcd34d; }
+    .plan-note { font-size: 10.5px; color: var(--muted); }
+
+    .pay-box {
+      margin-top: 10px;
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 12px;
+      display: none;
+    }
+    .pay-box.show { display: block; }
+
+    .transfer-numbers {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .num-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #e0f2fe;
+    }
+
+    .pending-box {
+      margin-top: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 13px;
+      padding: 13px;
+      text-align: center;
+      display: none;
+    }
+    .pending-box.show { display: block; }
+
+    .app { max-width: 1140px; margin: 0 auto; display: none; flex-direction: column; gap: 12px; }
+    .app.unlocked { display: flex; animation: fadeSlideIn 0.25s ease; }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-mini-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f59e0b, #38bdf8);
+      color: #05080f;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fcd34d, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      font-size: 11.5px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .badge-lv {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.48);
+      color: #f3e8ff;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn-cyan { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: #7dd3fc; }
+    .btn-green { background: linear-gradient(135deg, rgba(34, 197, 94, 0.30), rgba(16, 185, 129, 0.18)); border-color: var(--green); color: #86efac; }
+    .btn-gold { background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.16)); border-color: var(--gold); color: #fcd34d; }
+    .btn-purple { background: rgba(168, 85, 247, 0.22); border-color: var(--purple); color: #e9d5ff; }
+    .btn-red { background: rgba(239, 68, 68, 0.20); border-color: var(--red); color: #fca5a5; }
+    .btn-hunt {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.30), rgba(239, 68, 68, 0.22));
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+    .btn-hunt.active-hunt {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.35), rgba(56, 189, 248, 0.25));
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+
+    .accounts-hub {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 11px; }
+    .acc-card {
+      background: linear-gradient(160deg, #131f36, #0c1424);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .acc-card.opened {
+      border-color: var(--green);
+      animation: pulseGlow 2.8s infinite;
+    }
+    .acc-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14.5px; }
+    .acc-status-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      animation: dotBlink 1.2s infinite;
+    }
+    .acc-stats-bar {
+      background: rgba(4, 7, 13, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .acc-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .acc-controls button { padding: 7px 8px; font-size: 11.5px; }
+
+    .bot-options-workspace { display: none; flex-direction: column; gap: 12px; }
+    .bot-options-workspace.active { display: flex; animation: fadeSlideIn 0.22s ease; }
+
+    .active-acc-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(56, 189, 248, 0.14));
+      border: 1px solid var(--green);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(56, 189, 248, 0.22));
+      border-color: var(--gold);
+      color: #fef3c7;
+    }
+    .tab-admin {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .page { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 15px; }
+    .page.active { display: block; }
+    .page-title {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #fcd34d;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 10px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
+    .box-title { font-size: 13px; font-weight: 800; color: var(--cyan); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: var(--panel-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 6px; }
+    .check-item {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--panel-3); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px; font-size: 12.5px; cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: auto; accent-color: var(--gold); }
+
+    /* أيقونات وصور السكيلات */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: var(--panel-3);
+      border: 1px solid var(--cyan);
+      color: #bae6fd;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip button { background: none; border: none; color: #fca5a5; cursor: pointer; font-weight: 900; padding: 0; font-size: 12px; }
+
+    .skill-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .skill-mini-img {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .req-card {
+      background: var(--panel-3);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shot-preview { max-width: 220px; border-radius: 10px; border: 1px solid var(--cyan); display: block; }
+
+    .map-area { position: relative; height: 280px; border-radius: 12px; border: 1px solid var(--border); background: #070b12; overflow: hidden; cursor: crosshair; }
+    .pin { position: absolute; transform: translate(-50%, -50%); padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; border: 1px solid var(--cyan); background: rgba(56, 189, 248, 0.2); color: #bae6fd; white-space: nowrap; }
+    .hero-dot { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: var(--green); border: 2px solid #fff; box-shadow: 0 0 12px var(--green); transform: translate(-50%, -50%); transition: left 0.3s, top 0.3s; z-index: 6; pointer-events: none; }
+    .hero-lbl { position: absolute; top: -21px; left: 50%; transform: translateX(-50%); background: #020617; border: 1px solid var(--green); color: #86efac; font-size: 10px; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+
+    .equip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .slot { background: var(--panel-3); border: 1px solid var(--border); border-radius: 9px; padding: 8px; font-size: 12px; }
+    .slot span { display: block; font-size: 10.5px; color: var(--muted); }
+
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel-3); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px; flex-wrap: wrap; }
+
+    .chat-box { height: 190px; overflow-y: auto; background: #04070d; border: 1px solid var(--border); border-radius: 11px; padding: 10px; font-size: 12.5px; line-height: 1.7; margin-bottom: 8px; }
+
+    .log-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    .log-box { height: 115px; overflow-y: auto; background: #04070d; border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 12px; line-height: 1.65; }
+    .log-item { border-bottom: 1px dashed rgba(148, 163, 184, 0.12); padding-bottom: 2px; margin-bottom: 2px; }
+
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 17, 0.85); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99; }
+    .modal.open { display: flex; }
+    .modal-card { background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; max-width: 450px; width: 100%; padding: 15px; max-height: 88vh; overflow-y: auto; }
+  </style>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body>
+
+  <div class="auth-wrapper" id="auth-wrapper">
+    <div class="auth-container">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+        <div class="lang-switcher">
+          <button type="button" class="lang-btn active" id="lang-ar-auth" onclick="setLanguage('ar')">عربي</button>
+          <button type="button" class="lang-btn" id="lang-en-auth" onclick="setLanguage('en')">English</button>
+        </div>
+      </div>
+
+      <div class="logo-header">
+        <div class="logo-emblem">SB</div>
+        <h1 class="logo-title">SromBot</h1>
+        <p class="logo-sub" id="t-subtitle">Silkroad Origin Mobile Arabia — نظام التشغيل والأتمتة الاحترافي</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">إنشاء حساب</button>
+      </div>
+
+      <div id="form-login">
+        <div class="field">
+          <label id="t-user-lbl">اسم المستخدم في SromBot</label>
+          <input type="text" id="bot-username" placeholder="Username" />
+        </div>
+        <div class="field">
+          <label id="t-pass-lbl">كلمة المرور</label>
+          <input type="password" id="bot-password" placeholder="Password" />
+        </div>
+        <button type="button" class="btn btn-gold" style="width:100%; margin-top:10px; padding:11px; font-size:13.5px;" id="t-login-btn" onclick="handleLogin()">دخول إلى SromBot</button>
+      </div>
+
+      <div id="form-register" style="display:none;">
+        <div class="promo-banner">
+          <div class="promo-top">
+            <span id="t-promo-title">أول 100 مستخدم في باقة (1 أكونت): مجاناً لمدة شهر!</span>
+            <span class="badge" id="t-promo-left" style="color:#86efac;">100 / 100 FREE</span>
+          </div>
+          <div style="color:var(--muted); margin-top:3px;" id="t-promo-desc">
+            عرض شهر مجاني لأول 100 حساب في باقة الأكونت الواحد، وبعد انتهاء الشهر أو عند اختيار باقات (3 / 6 / 12 أكونت) يتم التجديد وتأكيد التحويل من الإدارة.
+          </div>
+          <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px;" id="t-sim-free" onclick="simulateFreeQuota(true)">تجربة: ضمن أول 100 (شهر مجاني)</button>
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px;" id="t-sim-paid" onclick="simulateFreeQuota(false)">تجربة: انتهت الـ 100 المجانية</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="t-reg-user-lbl">اسم المستخدم الجديد</label>
+          <input type="text" id="reg-username" placeholder="Username" />
+        </div>
+        <div class="field">
+          <label id="t-reg-email-lbl">البريد الإلكتروني</label>
+          <input type="email" id="reg-email" placeholder="name@example.com" />
+        </div>
+        <div class="field">
+          <label id="t-reg-pass-lbl">كلمة المرور</label>
+          <input type="password" id="reg-password" placeholder="••••••••" />
+        </div>
+
+        <div class="field">
+          <label id="t-plan-lbl">اختار الباقة الشهرية وعدد الأكونتات</label>
+          <div class="plan-grid" id="plan-grid">
+            <div class="plan-card selected" data-slots="1" data-price="150" onclick="selectPlan(1, 150, this)">
+              <div class="plan-title" id="t-p1-title">1 أكونت</div>
+              <div class="plan-price" id="t-p1-price">مجاني لمدة شهر (أول 100) • بعده 150 EGP/شهر</div>
+              <div class="plan-note" id="t-p1-note">عرض شهر مجاني لأول 100</div>
+            </div>
+            <div class="plan-card" data-slots="3" data-price="380" onclick="selectPlan(3, 380, this)">
+              <div class="plan-title" id="t-p3-title">3 أكونتات</div>
+              <div class="plan-price">380 EGP / شهر</div>
+              <div class="plan-note" id="t-p3-note">اشتراك شهري (30 يوم)</div>
+            </div>
+            <div class="plan-card" data-slots="6" data-price="690" onclick="selectPlan(6, 690, this)">
+              <div class="plan-title" id="t-p6-title">6 أكونتات (Full Party)</div>
+              <div class="plan-price">690 EGP / شهر</div>
+              <div class="plan-note" id="t-p6-note">اشتراك شهري (30 يوم)</div>
+            </div>
+            <div class="plan-card" data-slots="12" data-price="1250" onclick="selectPlan(12, 1250, this)">
+              <div class="plan-title" id="t-p12-title">12 أكونت</div>
+              <div class="plan-price">1250 EGP / شهر</div>
+              <div class="plan-note" id="t-p12-note">اشتراك شهري (30 يوم)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pay-box" id="pay-box">
+          <div style="font-weight:800; color:#fcd34d; margin-bottom:4px;" id="t-pay-title">بيانات التحويل وإرسال سكرين شوت</div>
+          <div style="color:var(--muted);">
+            <span id="t-pay-due-lbl">المبلغ المطلوب تحويله (اشتراك شهري):</span>
+            <strong id="pay-amount" style="color:#fff;">380 EGP</strong>
+          </div>
+
+          <div class="transfer-numbers">
+            <div class="num-row">
+              <span>Vodafone Cash:</span>
+              <span id="num-vf-display" style="color:#86efac;">01000000000</span>
+            </div>
+            <div class="num-row">
+              <span>InstaPay:</span>
+              <span id="num-ip-display" style="color:#7dd3fc;">bassemzooz@instapay</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="t-sender-lbl">الرقم اللي حولت منه</label>
+            <input type="text" id="sender-phone" placeholder="010xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label id="t-shot-lbl">ارفع سكرين شوت التحويل</label>
+            <input type="file" id="transfer-screenshot" accept="image/*" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-green" id="btn-register-submit" style="width:100%; margin-top:10px; padding:11px;" onclick="handleRegister()">
+          إنشاء الحساب والدخول إلى SromBot (مجاني — شهر)
+        </button>
+
+        <div class="pending-box" id="pending-box">
+          <div style="font-weight:900; color:#7dd3fc; font-size:14px; margin-bottom:4px;" id="t-pending-title">تم إرسال طلبك وسكرين التحويل بنجاح!</div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.6;" id="t-pending-desc">
+            حسابك حالياً قيد المراجعة ولن يفتح البوت إلا بعد تأكيد الإدارة على التحويل.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="bot-app">
+    <div class="topbar">
+      <div class="top-row">
+        <div class="brand-bar">
+          <div class="brand-mini-icon">SB</div>
+          <span class="brand-name">SromBot</span>
+          <span class="badge" id="game-badge">Silkroad Origin Mobile Arabia</span>
+          <span class="badge badge-gold" id="plan-badge">1 Account</span>
+          <span class="badge" id="expiry-badge" style="color:#86efac;">—</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="lang-switcher">
+            <button type="button" class="lang-btn active" id="lang-ar-app" onclick="setLanguage('ar')">عربي</button>
+            <button type="button" class="lang-btn" id="lang-en-app" onclick="setLanguage('en')">English</button>
+          </div>
+          <span id="user-welcome" style="font-size:12px; color:#86efac; font-weight:700;"></span>
+          <button type="button" class="btn btn-cyan" id="t-pick-game-btn" onclick="openGameModal()">🎮 اختار اللعبة</button>
+          <button type="button" class="btn btn-green" id="t-open-game-btn" onclick="launchSelectedGame()">فتح اللعبة</button>
+          <button type="button" class="btn tab-admin" id="admin-direct-btn" style="display:none; padding:6px 10px; font-size:11.5px;" onclick="openAdminDirectly()">🛡️ الإدارة</button>
+          <button type="button" class="btn btn-red" id="t-logout-btn" style="padding:6px 10px; font-size:11.5px;" onclick="logout()">خروج</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="accounts-hub" id="accounts-hub">
+      <div class="page-title" style="margin-bottom:4px;">
+        <span>
+          <span id="t-acc-mgr-title">إدارة الأكونتات</span> (<span id="acc-count-label">0 / 1</span>) —
+          <span id="t-acc-mgr-sub">يجب فتح اللعبة أولاً ثم الضغط Start على الأكونت والدخول إليه</span>
+        </span>
+        <button type="button" class="btn btn-gold" id="btn-open-add-acc" onclick="openAddAccountModal()">+ إضافة أكونت</button>
+      </div>
+
+      <div id="no-accounts-hint" style="text-align:center; padding:18px; color:var(--muted); font-size:13px; background:var(--panel-2); border-radius:12px; border:1px dashed var(--border);">
+        لا توجد أكونتات مضافة حالياً. اضغط على "+ إضافة أكونت" لإدخال (ID، Password، السيرفر، واسم الأكونت). البوت لن يظهر أو يفتح إلا بعد فتح اللعبة وبدء الأكونت.
+      </div>
+
+      <div class="accounts-grid" id="accounts-grid"></div>
+    </div>
+
+    <div class="bot-options-workspace" id="bot-options-workspace">
+      <div class="active-acc-banner">
+        <div>
+          <strong style="color:#86efac; font-size:14px;">
+            <span id="t-active-acc-lbl">أوبشنات البوت للأكونت:</span> <span id="selected-acc-title">—</span>
+          </strong>
+          <span class="badge badge-lv" id="selected-acc-lv-badge">Lv. —</span>
+          <span style="font-size:12px; color:var(--muted);" id="selected-acc-server"></span>
+          <span class="badge" id="selected-acc-hunt-state" style="margin-right:6px;">—</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-hunt" id="banner-hunt-btn" onclick="toggleStartHuntingSelected()">⚔️ ابدأ تلفيل</button>
+          <button type="button" class="btn btn-green" onclick="saveCurrentAccountFromBanner()">💾 Save</button>
+          <button type="button" class="btn btn-cyan" id="t-back-acc-btn" onclick="closeBotOptionsWorkspace()">← الرجوع لقائمة الأكونتات</button>
+        </div>
+      </div>
+
+      <div class="tabs-nav" id="tabs-nav">
+        <button type="button" class="tab-btn active" data-tab="job">⚔️ Job & Caravan</button>
+        <button type="button" class="tab-btn" data-tab="pick">🎒 Pick</button>
+        <button type="button" class="tab-btn" data-tab="protection">🛡️ Protection</button>
+        <button type="button" class="tab-btn" data-tab="skill">⚡ Auto Skill & Gap</button>
+        <button type="button" class="tab-btn" data-tab="location">📍 Location & Flower</button>
+        <button type="button" class="tab-btn" data-tab="party">👥 Party (6/6)</button>
+        <button type="button" class="tab-btn" data-tab="chat">💬 Chat</button>
+        <button type="button" class="tab-btn" data-tab="inv">📦 Inventory & Storage</button>
+        <button type="button" class="tab-btn" data-tab="shop">🏪 Shops</button>
+        <button type="button" class="tab-btn" data-tab="map">🗺️ Map</button>
+        <button type="button" class="tab-btn" data-tab="market">💎 Silk Market</button>
+        <button type="button" class="tab-btn" data-tab="quest">📜 Auto Quest</button>
+        <button type="button" class="tab-btn" data-tab="events">🎁 Events</button>
+        <button type="button" class="tab-btn" data-tab="emails">✉️ Emails</button>
+        <button type="button" class="tab-btn tab-admin" id="admin-tab-btn" data-tab="admin" style="display:none;">🛡️ الإدارة (طلبات التحويل)</button>
+      </div>
+
+      <section class="page active" id="page-job">
+        <div class="page-title">
+          <span>⚔️ Job & Auto Caravan</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-purple" id="btn-auto-reg" onclick="toggleAutoReg()">Auto Reg: OFF</button>
+            <button type="button" class="btn btn-gold" onclick="toggleCaravan()">Start Auto Caravan (8h)</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">تسجيل الجوب + Auto Reg</div>
+            <div class="field">
+              <label>اختيار الوظيفة (Job)</label>
+              <select id="job-type">
+                <option value="Trader">Trader</option>
+                <option value="Hunter">Hunter</option>
+                <option value="Thief">Thief</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>اسم الجوب (يختار المسجل تلقائياً إن وُجد)</label>
+              <input type="text" id="job-name" placeholder="Job Name" />
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Auto Caravan (Stars + Job Suit + 8h)</div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Stars</label>
+                <select id="caravan-stars">
+                  <option value="1">1 Star</option>
+                  <option value="2">2 Stars</option>
+                  <option value="3" selected>3 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="5">5 Stars</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>From</label>
+                <select id="caravan-from">
+                  <option>Jangan</option>
+                  <option>Donwhang</option>
+                  <option>Hotan</option>
+                  <option>Samarkand</option>
+                  <option>Constantinople (Const)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>To</label>
+                <select id="caravan-to">
+                  <option>Jangan</option>
+                  <option>Donwhang</option>
+                  <option selected>Hotan</option>
+                  <option>Samarkand</option>
+                  <option>Constantinople (Const)</option>
+                </select>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); line-height:1.7;">
+              • <strong style="color:#fcd34d;">8h Total (2h × 2h × 2h × 2h)</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-pick">
+        <div class="page-title"><span>🎒 Pick</span></div>
+        <div class="box">
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Gold" checked /> Gold</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="HP/MP Potions" checked /> HP / MP Potions</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Universal Pills" checked /> Universal Pills</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Elixirs & Stones" checked /> Elixirs & Stones</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Quest Items" checked /> Quest Items</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Equipments / Drops" /> Equipments / Drops</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Trade Goods" /> Trade Goods</label>
+            <label class="check-item"><input type="checkbox" class="pick-chk" value="Special / Rare" checked /> Special / Rare</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-protection">
+        <div class="page-title"><span>🛡️ Protection</span></div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">Player Potions & Cure (HP / MP / Vigor / Universal Pills)</div>
+            <div class="grid-2">
+              <div class="field"><label>HP (%)</label><input type="number" id="prot-hp" value="75" min="1" max="99" /></div>
+              <div class="field"><label>MP (%)</label><input type="number" id="prot-mp" value="60" min="1" max="99" /></div>
+              <div class="field"><label>Vigor (%)</label><input type="number" id="prot-vigor" value="50" min="1" max="99" /></div>
+              <div class="field">
+                <label>Player Cure (فك السم)</label>
+                <select id="prot-player-cure">
+                  <option value="auto">Auto (تلقائي فوراً)</option>
+                  <option value="off">Off (متوقف)</option>
+                </select>
+              </div>
+            </div>
+            <div class="box-title" style="margin-top:10px;">Transport / Pet</div>
+            <div class="grid-2">
+              <div class="field"><label>Pet HP (%)</label><input type="number" id="prot-pet-hp" value="70" min="1" max="99" /></div>
+              <div class="field"><label>Pet Cure (فك السم)</label><select id="prot-pet-cure"><option>Auto</option><option>Off</option></select></div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">On Death & Zerk / Devil</div>
+            <div class="field">
+              <label>On Death</label>
+              <select id="prot-death">
+                <option value="revive">Revive Scroll in Spot (يصحّي في مكانه)</option>
+                <option value="wait">Wait Seconds (يستنى وقت محدد)</option>
+                <option value="town">Return to Town (يرجع للتاون)</option>
+              </select>
+            </div>
+            <div class="field"><label>Wait Seconds</label><input type="number" id="prot-wait-sec" value="15" /></div>
+            <label class="check-item" style="margin-bottom:10px;">
+              <input type="checkbox" id="prot-return-spot" checked />
+              <span>الرجوع إلى نقطة التلفيل (Return to Training Spot)</span>
+            </label>
+
+            <div class="field">
+              <label>Zerk & Devil</label>
+              <select id="prot-zerk">
+                <option value="ready">Use Immediately When Ready</option>
+                <option value="unique_giant">Wait for Unique or Giant Party</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-skill">
+        <div class="page-title">
+          <span>⚡ Auto Skill & Gap</span>
+          <span class="badge">Auto Switch: ON</span>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">
+              <span>Attack Skills</span>
+              <button type="button" class="btn btn-cyan" style="padding:4px 9px;" onclick="openSkillPicker('attack')">+ Add</button>
+            </div>
+            <div class="chip-list" id="attack-skill-list"></div>
+
+            <div class="box-title" style="margin-top:12px;">
+              <span>Self Buff Skills</span>
+              <button type="button" class="btn btn-purple" style="padding:4px 9px;" onclick="openSkillPicker('buff')">+ Add</button>
+            </div>
+            <div class="chip-list" id="buff-skill-list"></div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">
+              <span>Party Buff</span>
+              <button type="button" class="btn btn-gold" style="padding:4px 9px;" onclick="openSkillPicker('party_buff')">+ Add</button>
+            </div>
+            <div class="chip-list" id="party-buff-skill-list" style="margin-bottom:8px;"></div>
+            <div id="party-buff-members"></div>
+
+            <div class="box-title" style="margin-top:12px;">Gap Settings</div>
+            <div class="grid-2">
+              <div class="field"><label>Status</label><select><option>Auto Gap ON</option><option>OFF</option></select></div>
+              <div class="field"><label>Gap Value</label><input type="number" value="9" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-location">
+        <div class="page-title"><span>📍 Location & Flower</span></div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">Training Location & Channel</div>
+            <div class="grid-3">
+              <div class="field"><label>X</label><input type="number" id="loc-x" value="0" /></div>
+              <div class="field"><label>Y</label><input type="number" id="loc-y" value="0" /></div>
+              <div class="field"><label>Z</label><input type="number" id="loc-z" value="0" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Range</label><input type="number" value="35" /></div>
+              <div class="field">
+                <label>Channel</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="current-channel-display" value="Channel 1" readonly />
+                  <button type="button" class="btn btn-cyan" onclick="openChannelModal()">Channels</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-green" style="width:100%;" onclick="setCurrentPosAsTrain()">Set Loc</button>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Flower Location</div>
+            <div class="field"><label>Flower Type</label><select><option>Vitality Flower</option><option>Spirit Flower</option><option>Strength Flower</option></select></div>
+            <div class="grid-3">
+              <div class="field"><label>X</label><input type="number" id="fl-x" value="0" /></div>
+              <div class="field"><label>Y</label><input type="number" id="fl-y" value="0" /></div>
+              <div class="field"><label>Z</label><input type="number" id="fl-z" value="0" /></div>
+            </div>
+            <button type="button" class="btn btn-purple" style="width:100%;" onclick="setCurrentPosAsFlower()">Set Loc</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-party">
+        <div class="page-title"><span>👥 Party & Friend List (6 / 6)</span></div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">Auto Party Invite</div>
+            <div class="field">
+              <label>Party Mode</label>
+              <select id="party-share-mode">
+                <option value="Auto Share">Auto Share</option>
+                <option value="No Share">No Share</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Player Name</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="party-invite-name" placeholder="Player Name" />
+                <button type="button" class="btn btn-gold" onclick="addPartyAutoInvite()">+ Add</button>
+              </div>
+            </div>
+            <div class="chip-list" id="party-auto-invite-list"></div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Friend List</div>
+            <div class="field">
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="friend-name-input" placeholder="Friend Name" />
+                <button type="button" class="btn btn-cyan" onclick="addFriendToList()">+ Add</button>
+              </div>
+            </div>
+            <div id="friend-list-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-chat">
+        <div class="page-title">
+          <span>💬 Chat</span>
+          <span class="badge" id="active-chat-channel-badge">System Chat</span>
+        </div>
+        <div class="tabs-nav" style="margin-bottom:10px;" id="chat-channel-tabs">
+          <button type="button" class="tab-btn active" onclick="switchChatChannel('System Chat', this)">System Chat</button>
+          <button type="button" class="tab-btn" onclick="switchChatChannel('World Chat', this)">World Chat</button>
+          <button type="button" class="tab-btn" onclick="switchChatChannel('Private Chat', this)">Private Chat</button>
+          <button type="button" class="tab-btn" onclick="switchChatChannel('Guild Chat', this)">Guild Chat</button>
+          <button type="button" class="tab-btn" onclick="switchChatChannel('Party Chat', this)">Party Chat</button>
+          <button type="button" class="tab-btn" onclick="switchChatChannel('Trade / Job Chat', this)">Trade / Job Chat</button>
+        </div>
+
+        <div class="field" id="private-target-row" style="display:none;">
+          <label>Target Player (Private Chat)</label>
+          <input type="text" id="private-chat-target" placeholder="Player Name" />
+        </div>
+
+        <div class="chat-box" id="chat-messages-box"></div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="chat-input-msg" placeholder="..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+          <button type="button" class="btn btn-gold" onclick="sendChatMessage()">Send</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-inv">
+        <div class="page-title"><span>📦 Inventory & Storage</span></div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">Equipment</div>
+            <div class="equip-grid">
+              <div class="slot"><span>Weapon</span><strong>Synced</strong></div>
+              <div class="slot"><span>Armor</span><strong>Synced</strong></div>
+              <div class="slot"><span>Head</span><strong>Synced</strong></div>
+              <div class="slot"><span>Job Suit</span><strong>Synced</strong></div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-title">Inventory & Storage</div>
+            <div class="list-row"><span>Potions & Pills</span><button type="button" class="btn btn-cyan" onclick="pushLog('SromBot: Inventory Synced.', 'var(--cyan)')">Sync</button></div>
+            <div class="list-row"><span>Storage Box</span><button type="button" class="btn btn-purple" onclick="pushLog('SromBot: Storage Opened.', 'var(--purple)')">Open Storage</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-shop">
+        <div class="page-title"><span>🏪 Shops</span></div>
+        <div class="grid-3">
+          <div class="box"><div class="box-title">Silk Shop</div><button type="button" class="btn btn-cyan" style="width:100%;" onclick="pushLog('Silk Shop.', 'var(--cyan)')">Open</button></div>
+          <div class="box"><div class="box-title">Job Shop</div><button type="button" class="btn btn-gold" style="width:100%;" onclick="pushLog('Job Shop.', 'var(--gold)')">Open</button></div>
+          <div class="box"><div class="box-title">Honor Shop</div><button type="button" class="btn btn-purple" style="width:100%;" onclick="pushLog('Honor Shop.', 'var(--purple)')">Open</button></div>
+          <div class="box"><div class="box-title">Guild Shop</div><button type="button" class="btn btn-green" style="width:100%;" onclick="pushLog('Guild Shop.', 'var(--green)')">Open</button></div>
+          <div class="box" style="grid-column: span 2;">
+            <div class="box-title">Town Shops</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="pushLog('Jangan Shop.', 'var(--cyan)')">Jangan</button>
+              <button type="button" class="btn" onclick="pushLog('Donwhang Shop.', 'var(--cyan)')">Donwhang</button>
+              <button type="button" class="btn" onclick="pushLog('Hotan Shop.', 'var(--cyan)')">Hotan</button>
+              <button type="button" class="btn" onclick="pushLog('Samarkand Shop.', 'var(--cyan)')">Samarkand</button>
+              <button type="button" class="btn" onclick="pushLog('Const Shop.', 'var(--cyan)')">Const</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-map">
+        <div class="page-title">
+          <span>🗺️ Map</span>
+          <span class="badge" id="map-pos-badge">(16%, 24%)</span>
+        </div>
+        <div class="map-area" onclick="moveOnMap(event)">
+          <div class="pin" style="left:16%; top:24%;">Jangan</div>
+          <div class="pin" style="left:38%; top:34%;">Donwhang</div>
+          <div class="pin" style="left:54%; top:68%;">Hotan</div>
+          <div class="pin" style="left:72%; top:42%;">Samarkand</div>
+          <div class="pin" style="left:86%; top:22%;">Const</div>
+          <div class="hero-dot" id="hero-dot" style="left:16%; top:24%;"><div class="hero-lbl" id="map-hero-lbl">Hero</div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-market">
+        <div class="page-title"><span>💎 Silk Market</span></div>
+        <div class="grid-3">
+          <input type="text" id="sell-item" placeholder="Item Name" />
+          <input type="number" id="sell-price" placeholder="Silk Price" />
+          <button type="button" class="btn btn-gold" onclick="pushLog('Listed on Silk Market.', 'var(--gold)')">List Item</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-quest">
+        <div class="page-title">
+          <span>📜 Auto Quest</span>
+          <button type="button" class="btn btn-purple" onclick="pushLog('Auto Quest Running.', 'var(--purple)')">Accept & Complete</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-events">
+        <div class="page-title">
+          <span>🎁 Events</span>
+          <button type="button" class="btn btn-gold" onclick="pushLog('Events Claimed.', 'var(--gold)')">Claim All</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-emails">
+        <div class="page-title">
+          <span>✉️ Emails</span>
+          <button type="button" class="btn btn-green" onclick="pushLog('Emails Claimed.', 'var(--green)')">Claim All</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-admin">
+        <div class="page-title">
+          <span>🛡️ صفحة الإدارة — طلبات التحويل والاشتراكات الشهرية (Bassemzooz Only)</span>
+          <span class="badge badge-gold">Admin: 12 Accounts</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="box">
+            <div class="box-title">تحديث أرقام التحويل</div>
+            <div class="field">
+              <label>Vodafone Cash</label>
+              <input type="text" id="admin-vf-input" value="01000000000" />
+            </div>
+            <div class="field">
+              <label>InstaPay</label>
+              <input type="text" id="admin-ip-input" value="bassemzooz@instapay" />
+            </div>
+            <button type="button" class="btn btn-cyan" style="width:100%;" onclick="updateTransferNumbers()">Save</button>
+          </div>
+
+          <div class="box">
+            <div class="box-title">إدارة طلبات التحويل والاشتراك الشهري</div>
+            <div style="font-size:12.5px; color:var(--muted); line-height:1.8;">
+              • اضغط "تمام تم التأكيد" لتفعيل الاشتراك الشهري (30 يوم) فيظهر للعميل أنه يقدر يخش.<br />
+              • لو حد بعت سكرين فيك اضغط "محاولة مرفوضة" فيظهر للعميل فوراً إن المحاولة مرفوضة.
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">طلبات التحويل الواردة</div>
+          <div id="admin-requests-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="log-card">
+      <div style="font-size:13px; font-weight:800; color:#fcd34d; margin-bottom:6px;">⚡ SromBot Live Console</div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="add-acc-modal">
+    <div class="modal-card">
+      <div class="page-title" style="margin-bottom:8px;">
+        <span>إضافة أكونت جديد إلى SromBot</span>
+        <button type="button" class="btn" style="padding:4px 9px;" onclick="closeAddAccountModal()">×</button>
+      </div>
+      <div class="field">
+        <label>Account Name</label>
+        <input type="text" id="new-acc-name" placeholder="Character / Account Name" />
+      </div>
+      <div class="field">
+        <label>ID</label>
+        <input type="text" id="new-acc-id" placeholder="Account ID" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="new-acc-pw" placeholder="Account Password" />
+      </div>
+      <div class="field">
+        <label>Server (Silkroad Origin Mobile Arabia)</label>
+        <select id="new-acc-server">
+          <option value="القمر (Al-Qamar)">القمر (Al-Qamar)</option>
+          <option value="سهيل (Suhail)">سهيل (Suhail)</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-green" style="width:100%; margin-top:6px;" onclick="saveNewAccount()">Save</button>
+    </div>
+  </div>
+
+  <!-- Modal: اختيار السكيلات بصورة السكيل من الأكونت -->
+  <div class="modal" id="skill-picker-modal">
+    <div class="modal-card">
+      <div class="page-title" style="margin-bottom:8px;">
+        <span id="skill-modal-title">Select Skills</span>
+        <button type="button" class="btn" style="padding:4px 9px;" onclick="closeSkillPicker()">×</button>
+      </div>
+      <div id="account-skills-choices"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="channel-modal">
+    <div class="modal-card">
+      <div class="page-title" style="margin-bottom:8px;">
+        <span>Channels</span>
+        <button type="button" class="btn" style="padding:4px 9px;" onclick="closeChannelModal()">×</button>
+      </div>
+      <div id="channels-list-box"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="game-modal">
+    <div class="modal-card">
+      <div class="page-title" style="margin-bottom:8px;">
+        <span>🎮 اختار اللعبة</span>
+        <button type="button" class="btn" style="padding:4px 9px;" onclick="closeGameModal()">×</button>
+      </div>
+      <div id="game-modal-list">
+        <div class="list-row" style="cursor:pointer;" onclick="pickGame('Silkroad Origin Mobile Arabia', 'com.sro.origin.arabia')">
+          <div><strong>Silkroad Origin Mobile Arabia</strong><div style="font-size:11px;color:var(--muted);">com.sro.origin.arabia</div></div>
+          <span style="color:var(--cyan);">Select</span>
+        </div>
+        <div class="list-row" style="cursor:pointer;" onclick="pickGame('Silkroad Origin Mobile (Global)', 'com.gamota.sro')">
+          <div><strong>Silkroad Origin Mobile (Global)</strong><div style="font-size:11px;color:var(--muted);">com.gamota.sro</div></div>
+          <span style="color:var(--cyan);">Select</span>
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>Package Name</label>
+        <input type="text" id="custom-game-pkg" placeholder="com.company.game" />
+      </div>
+      <button type="button" class="btn btn-gold" style="width:100%;" onclick="pickCustomGame()">Save</button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_USER = "Bassemzooz";
+    const ADMIN_PASS = "4404";
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const TEXTS = {
+      ar: {
+        subtitle: "Silkroad Origin Mobile Arabia — نظام التشغيل والأتمتة الاحترافي",
+        loginTab: "تسجيل الدخول",
+        registerTab: "إنشاء حساب",
+        userLbl: "اسم المستخدم في SromBot",
+        passLbl: "كلمة المرور",
+        loginBtn: "دخول إلى SromBot",
+        promoTitle: "أول 100 مستخدم في باقة (1 أكونت): مجاناً لمدة شهر!",
+        promoDesc: "عرض شهر مجاني لأول 100 حساب في باقة الأكونت الواحد، وبعد انتهاء الشهر أو عند اختيار باقات (3 / 6 / 12 أكونت) يتم التجديد وتأكيد التحويل من الإدارة.",
+        simFree: "تجربة: ضمن أول 100 (شهر مجاني)",
+        simPaid: "تجربة: انتهت الـ 100 المجانية",
+        regUserLbl: "اسم المستخدم الجديد",
+        regEmailLbl: "البريد الإلكتروني",
+        regPassLbl: "كلمة المرور",
+        planLbl: "اختار الباقة الشهرية وعدد الأكونتات",
+        p1Title: "1 أكونت",
+        p1FreePrice: "مجاني لمدة شهر (أول 100) • بعده 150 EGP/شهر",
+        p1PaidPrice: "150 EGP / شهر (30 يوم)",
+        p1Note: "عرض شهر مجاني لأول 100",
+        p3Title: "3 أكونتات",
+        p6Title: "6 أكونتات (Full Party)",
+        p12Title: "12 أكونت",
+        pMonthlyNote: "اشتراك شهري (30 يوم)",
+        payTitle: "بيانات التحويل وإرسال سكرين شوت",
+        payDueLbl: "المبلغ المطلوب تحويله (اشتراك شهري):",
+        senderLbl: "الرقم اللي حولت منه",
+        shotLbl: "ارفع سكرين شوت التحويل",
+        pendingTitle: "تم إرسال طلبك وسكرين التحويل بنجاح!",
+        pendingDesc: "حسابك حالياً قيد المراجعة ولن يفتح البوت إلا بعد تأكيد الإدارة على التحويل.",
+        pickGameBtn: "🎮 اختار اللعبة",
+        openGameBtn: "فتح اللعبة",
+        logoutBtn: "خروج",
+        accMgrTitle: "إدارة الأكونتات",
+        accMgrSub: "يجب فتح اللعبة أولاً ثم الضغط Start على الأكونت والدخول إليه",
+        addAccBtn: "+ إضافة أكونت",
+        noAccHint: "لا توجد أكونتات مضافة حالياً. اضغط على '+ إضافة أكونت' لإدخال (ID، Password، السيرفر، واسم الأكونت). البوت لن يظهر أو يفتح إلا بعد فتح اللعبة وبدء الأكونت.",
+        activeAccLbl: "أوبشنات البوت للأكونت:",
+        backAccBtn: "← الرجوع لقائمة الأكونتات",
+        startHunt: "⚔️ ابدأ تلفيل",
+        stopHunt: "⚔️ إيقاف التلفيل",
+        enterBotOpts: "الدخول على أوبشن البوت لهذا الأكونت ←",
+        lockBotOpts: "🔒 افتح اللعبة ثم اضغط Start أولاً"
+      },
+      en: {
+        subtitle: "Silkroad Origin Mobile Arabia — Professional Automation System",
+        loginTab: "Login",
+        registerTab: "Register",
+        userLbl: "SromBot Username",
+        passLbl: "Password",
+        loginBtn: "Login to SromBot",
+        promoTitle: "First 100 Users on (1 Account) Plan: FREE for 1 Month!",
+        promoDesc: "First 100 accounts on the 1-account plan get 1 free month. After that or for (3 / 6 / 12 accounts), monthly renewal & Admin approval apply.",
+        simFree: "Test: Within First 100 (Free Month)",
+        simPaid: "Test: Free Quota Ended",
+        regUserLbl: "New Username",
+        regEmailLbl: "Email Address",
+        regPassLbl: "Password",
+        planLbl: "Select Monthly Plan & Account Slots",
+        p1Title: "1 Account",
+        p1FreePrice: "FREE 1 Month (First 100) • Then 150 EGP/mo",
+        p1PaidPrice: "150 EGP / Month (30 Days)",
+        p1Note: "1 Free Month (First 100)",
+        p3Title: "3 Accounts",
+        p6Title: "6 Accounts (Full Party)",
+        p12Title: "12 Accounts",
+        pMonthlyNote: "Monthly Plan (30 Days)",
+        payTitle: "Transfer Details & Screenshot Upload",
+        payDueLbl: "Monthly Amount Due:",
+        senderLbl: "Sender Phone / Account",
+        shotLbl: "Upload Transfer Screenshot",
+        pendingTitle: "Your request and screenshot were sent!",
+        pendingDesc: "Your account is pending review and will unlock once Admin confirms your transfer.",
+        pickGameBtn: "🎮 Select Game",
+        openGameBtn: "Open Game",
+        logoutBtn: "Logout",
+        accMgrTitle: "Account Manager",
+        accMgrSub: "Open the game first, then press Start on an account to enter Bot Options",
+        addAccBtn: "+ Add Account",
+        noAccHint: "No accounts added yet. Click '+ Add Account' to enter (ID, Password, Server, Account Name). Bot options only open after launching the game and starting the account.",
+        activeAccLbl: "Bot Options for Account:",
+        backAccBtn: "← Back to Accounts",
+        startHunt: "⚔️ Start Hunt",
+        stopHunt: "⚔️ Stop Hunt",
+        enterBotOpts: "Enter Bot Options for Account →",
+        lockBotOpts: "🔒 Open Game & Press Start First"
+      }
+    };
+
+    const usersDB = {
+      Bassemzooz: {
+        pass: "4404",
+        slots: 12,
+        status: "approved",
+        expiresAt: null,
+        planText: "12 Accounts (Admin)",
+        accounts: []
+      }
+    };
+
+    const transferRequests = [];
+
+    // سكيلات الأكونت مع صورة/أيقونة ولون خاص بكل سكيل
+    const accountAvailableSkills = {
+      attack: [
+        { name: "Anti Devil Arrow", icon: "🏹", bg: "linear-gradient(135deg,#ef4444,#991b1b)" },
+        { name: "Strong Bow", icon: "🎯", bg: "linear-gradient(135deg,#f59e0b,#b45309)" },
+        { name: "Combo Shot", icon: "⚡", bg: "linear-gradient(135deg,#38bdf8,#0369a1)" },
+        { name: "Blood Blade Force", icon: "⚔️", bg: "linear-gradient(135deg,#dc2626,#7f1d1d)" },
+        { name: "Soul Spear", icon: "🔱", bg: "linear-gradient(135deg,#a855f7,#6b21a8)" },
+        { name: "Flame Wave", icon: "🔥", bg: "linear-gradient(135deg,#f97316,#c2410c)" }
+      ],
+      buff: [
+        { name: "Ghost Walk", icon: "👻", bg: "linear-gradient(135deg,#38bdf8,#1d4ed8)" },
+        { name: "Wind Walk", icon: "🌪️", bg: "linear-gradient(135deg,#22c55e,#15803d)" },
+        { name: "Soul Shield", icon: "🛡️", bg: "linear-gradient(135deg,#6366f1,#3730a3)" },
+        { name: "Fire Shield", icon: "🔥", bg: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+        { name: "Concentration", icon: "🧠", bg: "linear-gradient(135deg,#eab308,#a16207)" },
+        { name: "Harmony Therapy", icon: "✨", bg: "linear-gradient(135deg,#10b981,#047857)" }
+      ],
+      party_buff: [
+        { name: "Bless Spell", icon: "🌟", bg: "linear-gradient(135deg,#f59e0b,#d97706)" },
+        { name: "Recovery Division", icon: "💚", bg: "linear-gradient(135deg,#22c55e,#166534)" },
+        { name: "Accuracy Aura", icon: "🎯", bg: "linear-gradient(135deg,#06b6d4,#0e7490)" },
+        { name: "Defense Aura", icon: "🛡️", bg: "linear-gradient(135deg,#8b5cf6,#5b21b6)" },
+        { name: "Speed Buff", icon: "💨", bg: "linear-gradient(135deg,#38bdf8,#0284c7)" }
+      ]
+    };
+
+    const allSkillMeta = {};
+    Object.values(accountAvailableSkills).forEach(function (arr) {
+      arr.forEach(function (item) { allSkillMeta[item.name] = item; });
+    });
+
+    const availableChannels = ["Channel 1 (Normal)", "Channel 2 (Normal)", "Channel 3 (Busy)", "Channel 4 (Normal)", "Channel 5 (Event)"];
+
+    let currentLang = "ar";
+    let currentLoggedUser = null;
+    let selectedAccountUid = null;
+    let selectedSlots = 1;
+    let selectedPrice = 150;
+    let isFreeMonthQuotaAvailable = true;
+    let gameLaunched = false;
+    let autoRegActive = false;
+    let currentSkillPickerMode = "attack";
+    let activeChatChannel = "System Chat";
+
+    const chatLogs = {
+      "System Chat": ["[System]: Connected to SromBot."],
+      "World Chat": [],
+      "Private Chat": [],
+      "Guild Chat": [],
+      "Party Chat": [],
+      "Trade / Job Chat": []
+    };
+
+    function pushLog(msg, color) {
+      const box = document.getElementById("log-box");
+      const row = document.createElement("div");
+      row.className = "log-item";
+      row.style.color = color || "var(--text)";
+      row.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+      box.prepend(row);
+    }
+
+    function applyTranslations() {
+      const t = TEXTS[currentLang];
+      const root = document.getElementById("html-root");
+      root.lang = currentLang;
+      root.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+      document.getElementById("lang-ar-auth").classList.toggle("active", currentLang === "ar");
+      document.getElementById("lang-en-auth").classList.toggle("active", currentLang === "en");
+      document.getElementById("lang-ar-app").classList.toggle("active", currentLang === "ar");
+      document.getElementById("lang-en-app").classList.toggle("active", currentLang === "en");
+
+      document.getElementById("t-subtitle").textContent = t.subtitle;
+      document.getElementById("tab-login").textContent = t.loginTab;
+      document.getElementById("tab-register").textContent = t.registerTab;
+      document.getElementById("t-user-lbl").textContent = t.userLbl;
+      document.getElementById("t-pass-lbl").textContent = t.passLbl;
+      document.getElementById("t-login-btn").textContent = t.loginBtn;
+      document.getElementById("t-promo-title").textContent = t.promoTitle;
+      document.getElementById("t-promo-desc").textContent = t.promoDesc;
+      document.getElementById("t-sim-free").textContent = t.simFree;
+      document.getElementById("t-sim-paid").textContent = t.simPaid;
+      document.getElementById("t-reg-user-lbl").textContent = t.regUserLbl;
+      document.getElementById("t-reg-email-lbl").textContent = t.regEmailLbl;
+      document.getElementById("t-reg-pass-lbl").textContent = t.regPassLbl;
+      document.getElementById("t-plan-lbl").textContent = t.planLbl;
+
+      document.getElementById("t-p1-title").textContent = t.p1Title;
+      document.getElementById("t-p1-price").textContent = isFreeMonthQuotaAvailable ? t.p1FreePrice : t.p1PaidPrice;
+      document.getElementById("t-p1-note").textContent = isFreeMonthQuotaAvailable ? t.p1Note : t.pMonthlyNote;
+      document.getElementById("t-p3-title").textContent = t.p3Title;
+      document.getElementById("t-p3-note").textContent = t.pMonthlyNote;
+      document.getElementById("t-p6-title").textContent = t.p6Title;
+      document.getElementById("t-p6-note").textContent = t.pMonthlyNote;
+      document.getElementById("t-p12-title").textContent = t.p12Title;
+      document.getElementById("t-p12-note").textContent = t.pMonthlyNote;
+
+      document.getElementById("t-pay-title").textContent = t.payTitle;
+      document.getElementById("t-pay-due-lbl").textContent = t.payDueLbl;
+      document.getElementById("t-sender-lbl").textContent = t.senderLbl;
+      document.getElementById("t-shot-lbl").textContent = t.shotLbl;
+      document.getElementById("t-pending-title").textContent = t.pendingTitle;
+      document.getElementById("t-pending-desc").textContent = t.pendingDesc;
+
+      document.getElementById("t-pick-game-btn").textContent = t.pickGameBtn;
+      document.getElementById("t-open-game-btn").textContent = t.openGameBtn;
+      document.getElementById("t-logout-btn").textContent = t.logoutBtn;
+      document.getElementById("t-acc-mgr-title").textContent = t.accMgrTitle;
+      document.getElementById("t-acc-mgr-sub").textContent = t.accMgrSub;
+      document.getElementById("btn-open-add-acc").textContent = t.addAccBtn;
+      document.getElementById("t-no-acc-hint").textContent = t.noAccHint;
+      document.getElementById("t-active-acc-lbl").textContent = t.activeAccLbl;
+      document.getElementById("t-back-acc-btn").textContent = t.backAccBtn;
+
+      refreshRegisterPaymentUI();
+      if (currentLoggedUser) {
+        renderUserAccountsHub();
+        if (selectedAccountUid) syncBannerHuntUI(getUserAccount(selectedAccountUid));
+      }
+      if (currentLoggedUser === ADMIN_USER) renderAdminRequests();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      applyTranslations();
+    }
+
+    function simulateFreeQuota(available) {
+      isFreeMonthQuotaAvailable = available;
+      document.getElementById("t-promo-left").textContent = available ? "100 / 100 FREE" : "0 / 100 FREE";
+      applyTranslations();
+    }
+
+    function switchAuthTab(type) {
+      document.getElementById("tab-login").classList.toggle("active", type === "login");
+      document.getElementById("tab-register").classList.toggle("active", type === "register");
+      document.getElementById("form-login").style.display = type === "login" ? "block" : "none";
+      document.getElementById("form-register").style.display = type === "register" ? "block" : "none";
+      document.getElementById("pending-box").classList.remove("show");
+      refreshRegisterPaymentUI();
+    }
+
+    function selectPlan(slots, price, el) {
+      selectedSlots = slots;
+      selectedPrice = price;
+      document.querySelectorAll(".plan-card").forEach(function (c) { c.classList.remove("selected"); });
+      el.classList.add("selected");
+      document.getElementById("pay-amount").textContent = selectedPrice + " EGP";
+      refreshRegisterPaymentUI();
+    }
+
+    function refreshRegisterPaymentUI() {
+      const isFreeMonthPlan = (selectedSlots === 1 && isFreeMonthQuotaAvailable);
+      const payBox = document.getElementById("pay-box");
+      const btn = document.getElementById("btn-register-submit");
+
+      if (isFreeMonthPlan) {
+        payBox.classList.remove("show");
+        btn.className = "btn btn-green";
+        btn.textContent = currentLang === "ar"
+          ? "إنشاء الحساب والدخول إلى SromBot (مجاني لمدة شهر)"
+          : "Create Account & Enter SromBot (FREE 1 Month)";
+      } else {
+        payBox.classList.add("show");
+        btn.className = "btn btn-gold";
+        btn.textContent = currentLang === "ar"
+          ? "إرسال طلب الاشتراك وسكرين التحويل (" + selectedPrice + " EGP / شهر)"
+          : "Submit Monthly Subscription (" + selectedPrice + " EGP / mo)";
+      }
+    }
+
+    function formatRemainingTime(expiresAt) {
+      if (!expiresAt) return currentLang === "ar" ? "دائم (Admin)" : "Unlimited (Admin)";
+      const diff = expiresAt - Date.now();
+      if (diff <= 0) return currentLang === "ar" ? "منتهي (يلزم التجديد)" : "Expired (Renewal Required)";
+      const days = Math.ceil(diff / (24 * 60 * 60 * 1000));
+      return currentLang === "ar" ? "متبقي " + days + " يوم" : days + " days left";
+    }
+
+    function unlockBot(username) {
+      currentLoggedUser = username;
+      const userObj = usersDB[username];
+      selectedAccountUid = null;
+      gameLaunched = false;
+
+      document.getElementById("auth-wrapper").style.display = "none";
+      document.getElementById("bot-app").classList.add("unlocked");
+      document.getElementById("user-welcome").textContent = username;
+      document.getElementById("plan-badge").textContent = userObj.planText;
+      document.getElementById("expiry-badge").textContent = formatRemainingTime(userObj.expiresAt);
+
+      const isAdmin = username === ADMIN_USER;
+      document.getElementById("admin-tab-btn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("admin-direct-btn").style.display = isAdmin ? "inline-flex" : "none";
+      if (isAdmin) renderAdminRequests();
+
+      document.getElementById("bot-options-workspace").classList.remove("active");
+      renderUserAccountsHub();
+      pushLog("SromBot: Logged in as (" + username + "). Launch game first, then start an account.", "var(--green)");
+    }
+
+    function handleLogin() {
+      const u = document.getElementById("bot-username").value.trim();
+      const p = document.getElementById("bot-password").value.trim();
+      if (!u || !p) {
+        alert(currentLang === "ar" ? "اكتب اسم المستخدم وكلمة المرور" : "Enter username and password");
+        return;
+      }
+
+      const rec = usersDB[u];
+      if (!rec) {
+        alert(currentLang === "ar" ? "الحساب غير موجود. أنشئ حساباً أولاً." : "Account not found. Register first.");
+        return;
+      }
+      if (rec.pass !== p) {
+        alert(currentLang === "ar" ? "كلمة المرور غير صحيحة." : "Incorrect password.");
+        return;
+      }
+      if (rec.status === "rejected") {
+        alert(currentLang === "ar" ? "محاولة مرفوضة! الإدارة رفضت سكرين التحويل." : "Attempt Rejected! Admin rejected your screenshot.");
+        return;
+      }
+      if (rec.status !== "approved") {
+        alert(currentLang === "ar" ? "حسابك في انتظار تأكيد الإدارة." : "Your account is pending Admin approval.");
+        return;
+      }
+      if (rec.expiresAt && Date.now() > rec.expiresAt) {
+        rec.status = "expired";
+        alert(currentLang === "ar" ? "انتهى الشهر المجاني/الشهري! يلزم التجديد للدخول." : "Subscription period ended! Renewal required.");
+        return;
+      }
+
+      unlockBot(u);
+    }
+
+    function handleRegister() {
+      const u = document.getElementById("reg-username").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const pass = document.getElementById("reg-password").value.trim();
+      if (!u || !email || !pass) {
+        alert(currentLang === "ar" ? "برجاء إدخال اسم المستخدم والإيميل وكلمة المرور" : "Fill username, email, and password");
+        return;
+      }
+      if (usersDB[u]) {
+        alert(currentLang === "ar" ? "اسم المستخدم مستخدم بالفعل." : "Username already exists.");
+        return;
+      }
+
+      const isFreeMonthPlan = (selectedSlots === 1 && isFreeMonthQuotaAvailable);
+      if (isFreeMonthPlan) {
+        usersDB[u] = {
+          pass: pass,
+          slots: 1,
+          status: "approved",
+          expiresAt: Date.now() + THIRTY_DAYS_MS,
+          planText: "1 Account (Free 1 Month)",
+          accounts: []
+        };
+        unlockBot(u);
+        return;
+      }
+
+      const senderPhone = document.getElementById("sender-phone").value.trim();
+      const fileInput = document.getElementById("transfer-screenshot");
+      if (!senderPhone) {
+        alert(currentLang === "ar" ? "اكتب الرقم اللي حولت منه أولاً." : "Enter sender phone number first.");
+        return;
+      }
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert(currentLang === "ar" ? "ارفع سكرين شوت التحويل أولاً." : "Upload transfer screenshot first.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        usersDB[u] = {
+          pass: pass,
+          slots: selectedSlots,
+          status: "pending",
+          expiresAt: null,
+          planText: selectedSlots + " Accounts (" + selectedPrice + " EGP / mo)",
+          accounts: []
+        };
+
+        transferRequests.unshift({
+          id: Date.now(),
+          username: u,
+          email: email,
+          pass: pass,
+          slots: selectedSlots,
+          price: selectedPrice,
+          senderPhone: senderPhone,
+          screenshotData: ev.target.result,
+          status: "pending"
+        });
+
+        document.getElementById("pending-box").classList.add("show");
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function launchSelectedGame() {
+      const gName = document.getElementById("game-badge").textContent;
+      if (window.AndroidBridge && typeof window.AndroidBridge.launchGame === "function") {
+        const opened = window.AndroidBridge.launchGame(selectedGamePackage);
+        if (opened) {
+          gameLaunched = true;
+          pushLog("SromBot: تم تشغيل اللعبة (" + gName + " | " + selectedGamePackage + ") من الموبايل.", "var(--green)");
+          renderUserAccountsHub();
+        } else {
+          pushLog("SromBot: لم يتم العثور على اللعبة (" + selectedGamePackage + ") أو تعذر فتحها.", "var(--red)");
+        }
+      } else {
+        gameLaunched = true;
+        pushLog("SromBot (معاينة متصفح): تم تفعيل فتح اللعبة (" + gName + " | " + selectedGamePackage + ").", "var(--green)");
+        renderUserAccountsHub();
+      }
+    }
+
+    function openAddAccountModal() {
+      const userObj = usersDB[currentLoggedUser];
+      if (userObj.accounts.length >= userObj.slots) {
+        alert("وصلت للحد الأقصى في باقتك (" + userObj.slots + " أكونت).");
+        return;
+      }
+      document.getElementById("new-acc-name").value = "";
+      document.getElementById("new-acc-id").value = "";
+      document.getElementById("new-acc-pw").value = "";
+      document.getElementById("add-acc-modal").classList.add("open");
+    }
+
+    function closeAddAccountModal() {
+      document.getElementById("add-acc-modal").classList.remove("open");
+    }
+
+    function saveNewAccount() {
+      const name = document.getElementById("new-acc-name").value.trim();
+      const loginId = document.getElementById("new-acc-id").value.trim();
+      const loginPw = document.getElementById("new-acc-pw").value.trim();
+      const server = document.getElementById("new-acc-server").value;
+      if (!name || !loginId || !loginPw) {
+        alert("برجاء إدخال اسم الأكونت و ID و Password.");
+        return;
+      }
+
+      // لفل الأكونت يظهر عند فتحه (مثلاً Lv. 80 - Lv. 120)
+      const fetchedLv = Math.floor(Math.random() * 41) + 80;
+
+      const userObj = usersDB[currentLoggedUser];
+      userObj.accounts.push({
+        uid: Date.now(),
+        name: name,
+        loginId: loginId,
+        loginPw: loginPw,
+        server: server,
+        level: fetchedLv,
+        opened: false,
+        hunting: false,
+        hidden: false,
+        clientless: false,
+        savedAt: null,
+        attackSkills: [],
+        buffSkills: [],
+        partyBuffSkills: [],
+        partyMembers: [name],
+        autoInviteList: [],
+        friends: []
+      });
+
+      closeAddAccountModal();
+      renderUserAccountsHub();
+      pushLog("SromBot: Added (" + name + ") on (" + server + ").", "var(--cyan)");
+    }
+
+    function renderUserAccountsHub() {
+      const t = TEXTS[currentLang];
+      const userObj = usersDB[currentLoggedUser];
+      const grid = document.getElementById("accounts-grid");
+      const hint = document.getElementById("no-accounts-hint");
+      document.getElementById("acc-count-label").textContent = userObj.accounts.length + " / " + userObj.slots;
+
+      grid.innerHTML = "";
+      hint.style.display = userObj.accounts.length === 0 ? "block" : "none";
+
+      userObj.accounts.forEach(function (acc, idx) {
+        const canEnter = gameLaunched && acc.opened;
+        const card = document.createElement("div");
+        card.className = "acc-card" + (canEnter ? " opened" : "");
+
+        const statusDot = acc.opened ? '<span class="live-dot"></span>' : "○";
+        const statusText = acc.opened ? (currentLang === "ar" ? "مفتوح" : "Opened") : (currentLang === "ar" ? "مغلق" : "Closed");
+        const huntLabel = acc.hunting ? t.stopHunt : t.startHunt;
+        const openBtnText = canEnter ? t.enterBotOpts : t.lockBotOpts;
+
+        const lvInfo = acc.opened
+          ? '<span class="badge badge-lv">Lv. ' + acc.level + '</span>'
+          : '<span style="color:var(--muted);">Lv. —</span>';
+
+        card.innerHTML =
+          '<div class="acc-head">' +
+            '<span>#' + (idx + 1) + ' ' + acc.name + '</span>' +
+            '<span class="acc-status-pill" style="color:' + (acc.opened ? '#86efac' : '#94a3b8') + '">' +
+              statusDot + ' ' + statusText + (acc.hunting ? ' • 🔥' : '') +
+            '</span>' +
+          '</div>' +
+          '<div class="acc-stats-bar">' +
+            '<span>ID: <strong style="color:#fff;">' + acc.loginId + '</strong></span>' +
+            '<span>' + acc.server + '</span>' +
+            lvInfo +
+          '</div>' +
+          '<div style="font-size:11.5px; color:' + (acc.hidden ? '#fca5a5' : acc.clientless ? '#fcd34d' : '#7dd3fc') + '; font-weight:700;">' +
+            (acc.hidden ? 'Hide' : 'Unhide') + ' • ' + (acc.clientless ? 'Clientless' : 'Unclientless') +
+            (acc.savedAt ? ' • <span style="color:#86efac;">Saved ✓</span>' : '') +
+          '</div>' +
+          '<div class="acc-controls">' +
+            '<button type="button" class="btn ' + (acc.opened ? 'btn-red' : 'btn-green') + '" onclick="toggleAccountOpen(' + acc.uid + ')">' + (acc.opened ? 'Stop' : 'Start') + '</button>' +
+            '<button type="button" class="btn ' + (acc.clientless ? 'btn-gold' : 'btn-purple') + '" onclick="toggleAccountClientless(' + acc.uid + ')">' + (acc.clientless ? 'Unclientless' : 'Clientless') + '</button>' +
+            '<button type="button" class="btn ' + (acc.hidden ? 'btn-cyan' : 'btn-red') + '" onclick="toggleAccountHide(' + acc.uid + ')">' + (acc.hidden ? 'Unhide' : 'Hide') + '</button>' +
+            '<button type="button" class="btn btn-green" onclick="saveAccountFromCard(' + acc.uid + ')">💾 Save</button>' +
+          '</div>' +
+          '<button type="button" class="btn btn-hunt ' + (acc.hunting ? 'active-hunt' : '') + '" style="width:100%;" onclick="toggleAccountHunting(' + acc.uid + ')">' + huntLabel + '</button>' +
+          '<button type="button" class="btn ' + (canEnter ? 'btn-gold' : '') + '" style="width:100%; margin-top:2px; ' + (canEnter ? '' : 'opacity:0.55;') + '" onclick="enterBotOptionsForAccount(' + acc.uid + ')">' + openBtnText + '</button>';
+
+        grid.appendChild(card);
+      });
+    }
+
+    function getUserAccount(uid) {
+      return usersDB[currentLoggedUser].accounts.find(function (a) { return a.uid === uid; });
+    }
+
+    function toggleAccountOpen(uid) {
+      const acc = getUserAccount(uid);
+      if (!acc) return;
+      if (!acc.opened && !gameLaunched) {
+        alert(currentLang === "ar" ? "لازم تدوس 'فتح اللعبة' أولاً عشان اللعبة تفتح وتقدر تبدأ الأكونت!" : "Press 'Open Game' first so the game launches before starting the account!");
+        return;
+      }
+      acc.opened = !acc.opened;
+      if (!acc.opened) {
+        acc.hunting = false;
+        if (selectedAccountUid === uid) closeBotOptionsWorkspace();
+      } else {
+        pushLog("SromBot [" + acc.name + "]: فتح الأكونت — المستوى (Level): Lv." + acc.level, "var(--green)");
+      }
+      renderUserAccountsHub();
+    }
+
+    function toggleAccountHunting(uid) {
+      const acc = getUserAccount(uid);
+      if (!acc) return;
+      if (!gameLaunched || !acc.opened) {
+        alert(currentLang === "ar" ? "لازم اللعبة تفتح والأكونت يشتغل (Start) الأول!" : "Launch the game and press Start on the account first!");
+        return;
+      }
+      acc.hunting = !acc.hunting;
+      pushLog(
+        acc.hunting
+          ? "SromBot [" + acc.name + " (Lv." + acc.level + ")]: 🔥 بدأ تلفيل تلقائي!"
+          : "SromBot [" + acc.name + "]: ⏹️ تم إيقاف التلفيل.",
+        acc.hunting ? "var(--green)" : "var(--gold)"
+      );
+      renderUserAccountsHub();
+      if (selectedAccountUid === uid) syncBannerHuntUI(acc);
+    }
+
+    function toggleStartHuntingSelected() {
+      if (selectedAccountUid) toggleAccountHunting(selectedAccountUid);
+    }
+
+    function syncBannerHuntUI(acc) {
+      if (!acc) return;
+      const t = TEXTS[currentLang];
+      const badge = document.getElementById("selected-acc-hunt-state");
+      const btn = document.getElementById("banner-hunt-btn");
+      if (acc.hunting) {
+        badge.textContent = "🔥 Hunting";
+        badge.style.color = "#86efac";
+        btn.textContent = t.stopHunt;
+        btn.classList.add("active-hunt");
+      } else {
+        badge.textContent = "⏸️ Standby";
+        badge.style.color = "#fcd34d";
+        btn.textContent = t.startHunt;
+        btn.classList.remove("active-hunt");
+      }
+    }
+
+    function saveAccountFromCard(uid) {
+      const acc = getUserAccount(uid);
+      if (!acc) return;
+      acc.savedAt = new Date().toLocaleTimeString();
+      pushLog("SromBot [" + acc.name + "]: 💾 Saved.", "var(--green)");
+      renderUserAccountsHub();
+    }
+
+    function saveCurrentAccountFromBanner() {
+      if (selectedAccountUid) saveAccountFromCard(selectedAccountUid);
+    }
+
+    function toggleAccountHide(uid) {
+      const acc = getUserAccount(uid);
+      if (!acc) return;
+      acc.hidden = !acc.hidden;
+      pushLog("SromBot [" + acc.name + "]: " + (acc.hidden ? "Hide" : "Unhide"), "var(--cyan)");
+      renderUserAccountsHub();
+    }
+
+    function toggleAccountClientless(uid) {
+      const acc = getUserAccount(uid);
+      if (!acc) return;
+      acc.clientless = !acc.clientless;
+      pushLog("SromBot [" + acc.name + "]: " + (acc.clientless ? "Clientless" : "Unclientless"), "var(--gold)");
+      renderUserAccountsHub();
+    }
+
+    function enterBotOptionsForAccount(uid) {
+      const acc = getUserAccount(uid);
+      if (!acc) return;
+      if (!gameLaunched || !acc.opened) {
+        alert(currentLang === "ar" ? "البوت مش هيفتح غير لما تدوس 'فتح اللعبة' وتضغط Start على الأكونت!" : "Bot options unlock only after opening the game and pressing Start on the account!");
+        return;
+      }
+      selectedAccountUid = uid;
+      document.getElementById("selected-acc-title").textContent = acc.name;
+      document.getElementById("selected-acc-lv-badge").textContent = "Lv. " + acc.level;
+      document.getElementById("selected-acc-server").textContent = "(" + acc.server + ")";
+      document.getElementById("map-hero-lbl").textContent = acc.name + " [Lv." + acc.level + "]";
+      syncBannerHuntUI(acc);
+      document.getElementById("bot-options-workspace").classList.add("active");
+      renderAccountSkillsAndPartyBuffs();
+      renderPartyLists();
+      renderChatMessages();
+    }
+
+    function closeBotOptionsWorkspace() {
+      selectedAccountUid = null;
+      document.getElementById("bot-options-workspace").classList.remove("active");
+    }
+
+    function openAdminDirectly() {
+      document.getElementById("bot-options-workspace").classList.add("active");
+      document.getElementById("selected-acc-title").textContent = "Admin Panel (Bassemzooz)";
+      document.getElementById("selected-acc-lv-badge").textContent = "12 Slots";
+      document.getElementById("selected-acc-server").textContent = "";
+      document.getElementById("selected-acc-hunt-state").textContent = "ADMIN";
+      document.getElementById("admin-tab-btn").click();
+    }
+
+    function openSkillPicker(mode) {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      currentSkillPickerMode = mode;
+      const box = document.getElementById("account-skills-choices");
+      box.innerHTML = "";
+      accountAvailableSkills[mode].forEach(function (skObj) {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px;">' +
+            '<span class="skill-thumb" style="background:' + skObj.bg + ';">' + skObj.icon + '</span>' +
+            '<strong>' + skObj.name + '</strong>' +
+          '</div>' +
+          '<button type="button" class="btn btn-green" style="padding:5px 10px;" data-sk="' + skObj.name + '" onclick="addSkillToAccount(this.dataset.sk)">+ Add</button>';
+        box.appendChild(row);
+      });
+      document.getElementById("skill-picker-modal").classList.add("open");
+    }
+
+    function closeSkillPicker() {
+      document.getElementById("skill-picker-modal").classList.remove("open");
+    }
+
+    function addSkillToAccount(skillName) {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      const mapKey = currentSkillPickerMode === "attack" ? "attackSkills" : (currentSkillPickerMode === "buff" ? "buffSkills" : "partyBuffSkills");
+      if (!acc[mapKey].includes(skillName)) acc[mapKey].push(skillName);
+      renderAccountSkillsAndPartyBuffs();
+    }
+
+    function removeSkillFromAccount(mapKey, skillName) {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      acc[mapKey] = acc[mapKey].filter(function (s) { return s !== skillName; });
+      renderAccountSkillsAndPartyBuffs();
+    }
+
+    function renderAccountSkillsAndPartyBuffs() {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+
+      const renderChips = function (elId, arr, key) {
+        const el = document.getElementById(elId);
+        el.innerHTML = arr.length === 0 ? '<span style="font-size:11.5px; color:var(--muted);">+ Add from account</span>' : "";
+        arr.forEach(function (s) {
+          const meta = allSkillMeta[s] || { icon: "⚡", bg: "linear-gradient(135deg,#38bdf8,#0369a1)" };
+          const c = document.createElement("span");
+          c.className = "chip";
+          c.innerHTML =
+            '<span class="skill-mini-img" style="background:' + meta.bg + ';">' + meta.icon + '</span>' +
+            '<span>' + s + '</span>' +
+            '<button type="button" data-k="' + key + '" data-s="' + s + '" onclick="removeSkillFromAccount(this.dataset.k, this.dataset.s)">×</button>';
+          el.appendChild(c);
+        });
+      };
+
+      renderChips("attack-skill-list", acc.attackSkills, "attackSkills");
+      renderChips("buff-skill-list", acc.buffSkills, "buffSkills");
+      renderChips("party-buff-skill-list", acc.partyBuffSkills, "partyBuffSkills");
+
+      const membersBox = document.getElementById("party-buff-members");
+      membersBox.innerHTML = "";
+      acc.partyMembers.forEach(function (m) {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = '<span>' + m + '</span><button type="button" class="btn btn-purple" style="padding:4px 9px; font-size:11px;" data-m="' + m + '" onclick="givePartyBuffToMember(this.dataset.m)">Give Buff</button>';
+        membersBox.appendChild(row);
+      });
+    }
+
+    function givePartyBuffToMember(memberName) {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      const buffs = acc.partyBuffSkills.length ? acc.partyBuffSkills.join(" + ") : "Available Buffs";
+      pushLog("SromBot [" + acc.name + "]: Buffed (" + memberName + ") with (" + buffs + ").", "var(--purple)");
+    }
+
+    function openChannelModal() {
+      const box = document.getElementById("channels-list-box");
+      box.innerHTML = "";
+      availableChannels.forEach(function (ch) {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.style.cursor = "pointer";
+        row.innerHTML = '<strong>' + ch + '</strong><span style="color:var(--cyan);">Switch</span>';
+        row.onclick = function () {
+          document.getElementById("current-channel-display").value = ch;
+          pushLog("SromBot: Switched to " + ch + ".", "var(--cyan)");
+          closeChannelModal();
+        };
+        box.appendChild(row);
+      });
+      document.getElementById("channel-modal").classList.add("open");
+    }
+
+    function closeChannelModal() {
+      document.getElementById("channel-modal").classList.remove("open");
+    }
+
+    function setCurrentPosAsTrain() {
+      document.getElementById("loc-x").value = Math.floor(Math.random() * 4000) - 2000;
+      document.getElementById("loc-y").value = Math.floor(Math.random() * 4000) - 2000;
+      document.getElementById("loc-z").value = Math.floor(Math.random() * 40);
+      pushLog("SromBot: Training location captured (Set Loc).", "var(--green)");
+    }
+
+    function setCurrentPosAsFlower() {
+      document.getElementById("fl-x").value = Math.floor(Math.random() * 4000) - 2000;
+      document.getElementById("fl-y").value = Math.floor(Math.random() * 4000) - 2000;
+      document.getElementById("fl-z").value = Math.floor(Math.random() * 40);
+      pushLog("SromBot: Flower location captured (Set Loc).", "var(--purple)");
+    }
+
+    function addPartyAutoInvite() {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      const name = document.getElementById("party-invite-name").value.trim();
+      if (!name) return;
+      if (!acc.autoInviteList.includes(name)) acc.autoInviteList.push(name);
+      document.getElementById("party-invite-name").value = "";
+      renderPartyLists();
+    }
+
+    function addFriendToList() {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      const name = document.getElementById("friend-name-input").value.trim();
+      if (!name) return;
+      if (!acc.friends.includes(name)) acc.friends.push(name);
+      document.getElementById("friend-name-input").value = "";
+      renderPartyLists();
+    }
+
+    function renderPartyLists() {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+
+      const invBox = document.getElementById("party-auto-invite-list");
+      invBox.innerHTML = "";
+      acc.autoInviteList.forEach(function (n) {
+        const c = document.createElement("span");
+        c.className = "chip";
+        c.textContent = n;
+        invBox.appendChild(c);
+      });
+
+      const fBox = document.getElementById("friend-list-box");
+      fBox.innerHTML = "";
+      acc.friends.forEach(function (fr) {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML =
+          '<strong>' + fr + '</strong>' +
+          '<div style="display:flex; gap:6px;">' +
+            '<button type="button" class="btn btn-green" style="padding:4px 8px; font-size:11px;" data-fr="' + fr + '" onclick="sendPartyToFriend(this.dataset.fr)">Add to Party</button>' +
+            '<button type="button" class="btn btn-cyan" style="padding:4px 8px; font-size:11px;" data-fr="' + fr + '" onclick="openPrivateChatWith(this.dataset.fr)">Private Chat</button>' +
+          '</div>';
+        fBox.appendChild(row);
+      });
+    }
+
+    function sendPartyToFriend(friendName) {
+      const acc = getUserAccount(selectedAccountUid);
+      if (!acc) return;
+      const mode = document.getElementById("party-share-mode").value;
+      if (acc.partyMembers.length < 6 && !acc.partyMembers.includes(friendName)) {
+        acc.partyMembers.push(friendName);
+      }
+      renderAccountSkillsAndPartyBuffs();
+      pushLog("SromBot Party: Sent Add to Party to (" + friendName + ") [" + mode + "].", "var(--green)");
+    }
+
+    function openPrivateChatWith(friendName) {
+      document.querySelector('[data-tab="chat"]').click();
+      const privTabBtn = Array.from(document.querySelectorAll("#chat-channel-tabs .tab-btn")).find(function (b) { return b.textContent.indexOf("Private Chat") !== -1; });
+      if (privTabBtn) switchChatChannel("Private Chat", privTabBtn);
+      document.getElementById("private-chat-target").value = friendName;
+    }
+
+    function switchChatChannel(channel, btnEl) {
+      activeChatChannel = channel;
+      document.querySelectorAll("#chat-channel-tabs .tab-btn").forEach(function (b) { b.classList.remove("active"); });
+      btnEl.classList.add("active");
+      document.getElementById("active-chat-channel-badge").textContent = channel;
+      document.getElementById("private-target-row").style.display = channel === "Private Chat" ? "block" : "none";
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById("chat-messages-box");
+      const list = chatLogs[activeChatChannel] || [];
+      box.innerHTML = list.map(function (m) { return "<div>" + m + "</div>"; }).join("");
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById("chat-input-msg");
+      const msg = input.value.trim();
+      if (!msg) return;
+      const acc = getUserAccount(selectedAccountUid);
+      const sender = acc ? acc.name : currentLoggedUser;
+      const target = document.getElementById("private-chat-target").value.trim();
+      const prefix = activeChatChannel === "Private Chat" && target ? "[To " + target + "] " : "";
+      chatLogs[activeChatChannel].push("[" + sender + "]: " + prefix + msg);
+      input.value = "";
+      renderChatMessages();
+    }
+
+    function updateTransferNumbers() {
+      const vf = document.getElementById("admin-vf-input").value.trim();
+      const ip = document.getElementById("admin-ip-input").value.trim();
+      if (vf) document.getElementById("num-vf-display").textContent = vf;
+      if (ip) document.getElementById("num-ip-display").textContent = ip;
+      pushLog("Admin: Transfer numbers updated.", "var(--cyan)");
+    }
+
+    function renderAdminRequests() {
+      const list = document.getElementById("admin-requests-list");
+      list.innerHTML = "";
+      if (transferRequests.length === 0) {
+        list.innerHTML = '<div style="color:var(--muted); font-size:12.5px;">لا توجد طلبات تحويل واردة حالياً.</div>';
+        return;
+      }
+
+      transferRequests.forEach(function (req) {
+        const card = document.createElement("div");
+        card.className = "req-card";
+
+        let statusBadge = '<span class="badge" style="color:#fcd34d;">⏳ في انتظار تأكيدك</span>';
+        if (req.status === "approved") {
+          statusBadge = '<span class="badge" style="color:#86efac;">✅ تم التأكيد — يقدر يخش (30 يوم)</span>';
+        } else if (req.status === "rejected") {
+          statusBadge = '<span class="badge" style="color:#fca5a5; border-color:var(--red);">❌ محاولة مرفوضة</span>';
+        }
+
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<div><strong style="color:#fcd34d; font-size:14px;">User: ' + req.username + '</strong> <span style="color:var(--muted); font-size:12px;">• ' + req.slots + ' Accounts (' + req.price + ' EGP / month)</span></div>' +
+            statusBadge +
+          '</div>' +
+          '<div style="font-size:12px; color:var(--muted);">Sender: <strong style="color:#fff;">' + req.senderPhone + '</strong> • Email: ' + req.email + '</div>' +
+          (req.screenshotData ? '<img src="' + req.screenshotData + '" class="shot-preview" alt="Screenshot" />' : '') +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-green" onclick="approveRequest(' + req.id + ')">تمام تم التأكيد (يقدر يخش 30 يوم)</button>' +
+            '<button type="button" class="btn btn-red" onclick="rejectRequest(' + req.id + ')">محاولة مرفوضة (سكرين فيك)</button>' +
+          '</div>';
+
+        list.appendChild(card);
+      });
+    }
+
+    function approveRequest(reqId) {
+      const req = transferRequests.find(function (r) { return r.id === reqId; });
+      if (!req) return;
+      req.status = "approved";
+      usersDB[req.username].status = "approved";
+      usersDB[req.username].expiresAt = Date.now() + THIRTY_DAYS_MS;
+      pushLog("Admin (Bassemzooz): Approved (" + req.username + ") for 30 days.", "var(--green)");
+      renderAdminRequests();
+    }
+
+    function rejectRequest(reqId) {
+      const req = transferRequests.find(function (r) { return r.id === reqId; });
+      if (!req) return;
+      req.status = "rejected";
+      usersDB[req.username].status = "rejected";
+      usersDB[req.username].expiresAt = null;
+      pushLog("Admin (Bassemzooz): Rejected (" + req.username + ") — محاولة مرفوضة.", "var(--red)");
+      renderAdminRequests();
+    }
+
+    function logout() {
+      currentLoggedUser = null;
+      selectedAccountUid = null;
+      gameLaunched = false;
+      document.getElementById("bot-app").classList.remove("unlocked");
+      document.getElementById("auth-wrapper").style.display = "flex";
+    }
+
+    document.querySelectorAll("#tabs-nav .tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#tabs-nav .tab-btn").forEach(function (b) { b.classList.remove("active"); });
+        document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("page-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    let selectedGamePackage = "com.sro.origin.arabia";
+
+    function loadInstalledGamesFromDevice() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getInstalledAppsJson === "function") {
+        try {
+          const raw = window.AndroidBridge.getInstalledAppsJson();
+          const apps = JSON.parse(raw);
+          const box = document.getElementById("game-modal-list");
+          if (!box || !Array.isArray(apps) || apps.length === 0) return;
+          box.innerHTML = "";
+          apps.forEach(function (app) {
+            const row = document.createElement("div");
+            row.className = "list-row";
+            row.style.cursor = "pointer";
+            row.innerHTML =
+              '<div><strong>' + app.name + '</strong><div style="font-size:11px;color:var(--muted);">' + app.packageName + '</div></div>' +
+              '<span style="color:var(--cyan);font-weight:800;">Select</span>';
+            row.onclick = function () {
+              pickGame(app.name, app.packageName);
+            };
+            box.appendChild(row);
+          });
+        } catch (err) {
+          pushLog("SromBot: تعذر قراءة قائمة الألعاب المثبتة (" + err.message + ").", "var(--red)");
+        }
+      }
+    }
+
+    function openGameModal() {
+      loadInstalledGamesFromDevice();
+      document.getElementById("game-modal").classList.add("open");
+    }
+    function closeGameModal() { document.getElementById("game-modal").classList.remove("open"); }
+    function pickGame(name, pkg) {
+      selectedGamePackage = pkg || selectedGamePackage;
+      document.getElementById("game-badge").textContent = name;
+      pushLog("SromBot: Selected " + name + " (" + selectedGamePackage + ")", "var(--cyan)");
+      closeGameModal();
+    }
+    function pickCustomGame() {
+      const val = document.getElementById("custom-game-pkg").value.trim();
+      if (val) pickGame(val, val);
+    }
+
+    function toggleAutoReg() {
+      autoRegActive = !autoRegActive;
+      const btn = document.getElementById("btn-auto-reg");
+      btn.textContent = autoRegActive ? "Auto Reg: ON" : "Auto Reg: OFF";
+      btn.className = autoRegActive ? "btn btn-green" : "btn btn-purple";
+      pushLog("SromBot: Auto Reg " + (autoRegActive ? "ON" : "OFF") + ".", "var(--purple)");
+    }
+
+    function toggleCaravan() {
+      const stars = document.getElementById("caravan-stars").value;
+      const from = document.getElementById("caravan-from").value;
+      const to = document.getElementById("caravan-to").value;
+      pushLog("SromBot Auto Caravan (" + stars + " Stars): " + from + " -> " + to + " (8h).", "var(--gold)");
+    }
+
+    function moveOnMap(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const px = Math.max(6, Math.min(94, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      const py = Math.max(8, Math.min(92, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+      const dot = document.getElementById("hero-dot");
+      dot.style.left = px + "%";
+      dot.style.top = py + "%";
+      document.getElementById("map-pos-badge").textContent = "(" + px + "%, " + py + "%)";
+      pushLog("SromBot Map: Move to (" + px + "%, " + py + "%).", "var(--green)");
+    }
+
+    applyTranslations();
+  </script>
+</body>
+</html>
