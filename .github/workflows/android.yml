@@ -20,26 +20,40 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Build clean SromBot APK
+      - name: Build SromBot APK
         run: |
-          export ANDROID_HOME=/usr/local/lib/android/sdk
-          export ANDROID_SDK_ROOT=$ANDROID_HOME
-          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+          python3 - << 'PYEOF'
+          import os, shutil
 
-          rm -rf android-build
-          mkdir -p android-build/app/src/main/java/com/srombot/app
-          mkdir -p android-build/app/src/main/res/values
-          mkdir -p android-build/app/src/main/assets
+          sdk = "/usr/local/lib/android/sdk"
+          os.environ["ANDROID_HOME"] = sdk
+          os.environ["ANDROID_SDK_ROOT"] = sdk
+          os.environ["PATH"] = os.environ["PATH"] + f":{sdk}/cmdline-tools/latest/bin:{sdk}/platform-tools"
 
-          echo "sdk.dir=$ANDROID_HOME" > android-build/local.properties
+          root = "android-build"
+          if os.path.exists(root):
+              shutil.rmtree(root)
 
-          cat << 'EOF' > android-build/gradle.properties
+          java_dir = os.path.join(root, "app/src/main/java/com/srombot/app")
+          res_dir = os.path.join(root, "app/src/main/res/values")
+          assets_dir = os.path.join(root, "app/src/main/assets")
+          os.makedirs(java_dir, exist_ok=True)
+          os.makedirs(res_dir, exist_ok=True)
+          os.makedirs(assets_dir, exist_ok=True)
+
+          def write_file(path, content):
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(content.lstrip("\n"))
+
+          write_file(os.path.join(root, "local.properties"), f"sdk.dir={sdk}\n")
+
+          write_file(os.path.join(root, "gradle.properties"), """
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
           android.nonTransitiveRClass=true
-          EOF
+          """)
 
-          cat << 'EOF' > android-build/settings.gradle.kts
+          write_file(os.path.join(root, "settings.gradle.kts"), """
           pluginManagement {
               repositories {
                   google()
@@ -56,16 +70,16 @@ jobs:
           }
           rootProject.name = "SromBot"
           include(":app")
-          EOF
+          """)
 
-          cat << 'EOF' > android-build/build.gradle.kts
+          write_file(os.path.join(root, "build.gradle.kts"), """
           plugins {
               id("com.android.application") version "8.2.2" apply false
               id("org.jetbrains.kotlin.android") version "1.9.22" apply false
           }
-          EOF
+          """)
 
-          cat << 'EOF' > android-build/app/build.gradle.kts
+          write_file(os.path.join(root, "app/build.gradle.kts"), """
           plugins {
               id("com.android.application")
               id("org.jetbrains.kotlin.android")
@@ -98,9 +112,9 @@ jobs:
               implementation("androidx.appcompat:appcompat:1.6.1")
               implementation("com.google.android.material:material:1.10.0")
           }
-          EOF
+          """)
 
-          cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
+          write_file(os.path.join(root, "app/src/main/AndroidManifest.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
@@ -122,9 +136,9 @@ jobs:
                   </activity>
               </application>
           </manifest>
-          EOF
+          """)
 
-          cat << 'EOF' > android-build/app/src/main/java/com/srombot/app/MainActivity.kt
+          write_file(os.path.join(java_dir, "MainActivity.kt"), """
           package com.srombot.app
 
           import android.annotation.SuppressLint
@@ -179,29 +193,29 @@ jobs:
                   setContentView(webView)
               }
           }
-          EOF
+          """)
 
-          if [ -f index.html ]; then
-            cp index.html android-build/app/src/main/assets/index.html
-          else
-            cat << 'EOF' > android-build/app/src/main/assets/index.html
-            <!DOCTYPE html>
-            <html lang="ar" dir="rtl">
-            <head>
-              <meta charset="UTF-8" />
-              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-              <title>SromBot</title>
-            </head>
-            <body style="font-family: sans-serif; text-align: center; padding: 40px; background: #111; color: #fff;">
-              <h2>SromBot جاهز</h2>
-              <p>تم بناء التطبيق بنجاح.</p>
-            </body>
-            </html>
-            EOF
-          fi
+          if os.path.exists("index.html"):
+              shutil.copyfile("index.html", os.path.join(assets_dir, "index.html"))
+          else:
+              write_file(os.path.join(assets_dir, "index.html"), """
+              <!DOCTYPE html>
+              <html lang="ar" dir="rtl">
+              <head>
+                <meta charset="UTF-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <title>SromBot</title>
+              </head>
+              <body style="font-family: sans-serif; text-align: center; padding: 40px; background: #111; color: #fff;">
+                <h2>SromBot جاهز</h2>
+                <p>تم بناء التطبيق بنجاح.</p>
+              </body>
+              </html>
+              """)
 
-          cd android-build
-          gradle assembleDebug --no-daemon
+          rc = os.system("cd android-build && gradle assembleDebug --no-daemon")
+          raise SystemExit(rc)
+          PYEOF
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
